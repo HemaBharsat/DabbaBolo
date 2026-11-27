@@ -35,3 +35,9 @@ Consider recurring orders and customer contacts after validating demand.
 These items are planned, not implemented.
 
 The final submission requires exporting a text-readable PDF and recording the working demo.
+
+## Wispr Flow usage
+The prototype now has an explicit Wispr Flow desktop mode: focus the command field, dictate using the separately installed Flow app, then review and confirm in DabbaBolo.
+This is desktop dictation compatibility, not an embedded Wispr API or SDK.
+The app cannot verify the source of text. Flow must be installed and configured separately; its account, service availability and plan limits apply.
+Browser speech recognition is a clearly labelled alternative. Real Flow dictation on the demo device remains to be validated.

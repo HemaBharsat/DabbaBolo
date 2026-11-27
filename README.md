@@ -18,7 +18,21 @@ Without Docker, with Node.js 22 or newer:
 npm start
 ```
 
-## The main workflow
+## Wispr Flow desktop workflow (default)
+1. Install and open [Wispr Flow](https://wisprflow.ai/) on your computer and complete its setup.
+2. Keep **Wispr Flow desktop** selected in DabbaBolo.
+3. Click **Prepare dictation**. This focuses the command field and selects any previous command.
+4. Use your configured Wispr Flow shortcut and dictate an order.
+5. When Flow inserts the text, click **Review command** or press Enter.
+6. Review the extracted details. To correct quantity, prepare the field again, dictate **Make that three tiffins**, and review.
+7. Prepare the field again, dictate **Confirm**, and review, or use **Confirm & save order**.
+8. Payment confirmation dialogs have their own dictation field and Review command button.
+
+This is compatibility with the separately installed Flow desktop application, not an embedded Wispr API/SDK. DabbaBolo cannot start Flow, detect its installation, verify that text came from Flow, or bypass its account/plan requirements. Inserting text alone never executes a command. Flow dictation on the actual demo device still requires manual verification.
+
+## Browser microphone workflow (fallback)
+Select **Browser microphone** first. This uses browser recognition, not Wispr Flow.
+
 1. Choose English/Hinglish, Marathi or Hindi and tap the microphone.
 2. Speak an order: **“Tomorrow Rahul la don veg dabbe, pratyeki 90 rupaye. Ek bina kandyacha.”**
 3. Check the draft card. Missing fields must be filled before saving.
@@ -44,7 +58,7 @@ English sample: **“Tomorrow give Rahul two veg tiffins at 90 rupees.”**
 - Labelled demo data and typed commands when voice is unavailable.
 
 ## Honest prototype boundaries
-Speech transcription is performed by the browser's speech provider, not a bundled AI model.
+In Wispr mode, the separate Flow app inserts dictated text into the focused field. In browser mode, transcription is performed by the browser's speech provider. Neither is a bundled AI model.
 The parser is deterministic phrase matching, not an LLM and not unrestricted natural-language understanding.
 Voice recognition may require internet and may send audio to the browser vendor. DabbaBolo itself does not record or retain audio.
 Speech recognition availability varies by browser, OS and language. Test on the actual demo device first, ideally a recent Chrome browser.
@@ -80,11 +94,12 @@ See docs/TESTING.md for manual microphone and Docker checks.
 ## Dependencies and resilience
 | Dependency | Purpose | If unavailable |
 | --- | --- | --- |
+| Wispr Flow desktop | External dictation into focused text fields; separate installation, account and plan | Select browser microphone or type; no embedded API dependency |
 | Browser SpeechRecognition | Speech to text | Explain the limitation; offer typed commands and labelled samples |
 | Browser SpeechSynthesis | Readback | Visual review remains available |
 | Browser localStorage | Order persistence | Stop writes on failure; allow backup/restore |
 | Google Fonts | Optional typography | System font fallback |
 | Node.js 22 / Docker | Serve files locally | Run directly with Node, or host dist on HTTPS |
 
-No paid speech or AI service is configured. No API secret is embedded.
+No paid API or AI service is configured inside DabbaBolo. Wispr Flow's separate account, pricing and usage limits still apply. No API secret is embedded.
 A later version could add a replaceable speech-provider adapter and a server-side model, but those are not claimed here.

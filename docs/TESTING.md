@@ -29,3 +29,15 @@ Real microphone recognition must be checked by a person on the demo device.
 - Local server process started, but the execution environment denied loopback HTTP connections.
 - Chrome headless exited before rendering; desktop/mobile visual and microphone acceptance remain unverified.
 - Initial GitHub access error was resolved after the repository connection was updated.
+
+## Wispr Flow acceptance checks
+- Default mode is Wispr Flow desktop. Prepare dictation focuses and selects the command field; it does not request browser microphone access.
+- Dictate with the real desktop Flow app. Verify text arrives and no order is saved until Review command and confirmation.
+- Prepare the field before each new command so Flow replaces the previous text.
+- Confirm quantity correction, saved order and cooking totals.
+- In a payment dialog, use its separate field for Flow dictation; Enter reviews the command instead of submitting the dialog blindly.
+- Switch to Browser microphone and verify it is explicitly identified as browser recognition.
+- Test Wispr mode in a browser with no SpeechRecognition implementation.
+- Flow installation and microphone behavior cannot be verified by parser tests.
+
+Wispr update verification: all 26 Node tests pass, including four simulated-DOM interaction checks. These do not verify real Flow audio or visual rendering.

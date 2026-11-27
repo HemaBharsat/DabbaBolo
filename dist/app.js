@@ -7,6 +7,7 @@ let draft = null;
 let view = 'orders';
 let selectedDate = indiaToday();
 let recognition = null;
+let voiceSource = 'wispr';
 let listening = false;
 let action = null;
 let storageOK = true;
@@ -121,7 +122,10 @@ function confirmAction(title,message,callback) {
   $('dialog-message').textContent=message;
   $('dialog-details').replaceChildren();
   $('dialog-confirm').hidden=false;
-  $('dialog-mic').disabled=!recognition;
+  $('dialog-mic').disabled=voiceSource==='browser' && !recognition;
+  $('dialog-mic').textContent=voiceSource==='wispr'?'Prepare dictation':'Speak';
+  $('dialog-dictation').hidden=voiceSource!=='wispr';
+  $('dialog-command').value='';
   $('action-dialog').returnValue='';
   $('action-dialog').showModal();
 }
@@ -241,7 +245,25 @@ $('import-file').onchange=async e=>{
     });
   }catch(error){status(error.message,true);}
 };
-$('dialog-mic').onclick=()=>$('mic').click();
+$('dialog-mic').onclick=()=>{
+  if(voiceSource==='wispr') prepareDictation($('dialog-command'));
+  else $('mic').click();
+};
+function submitDialogCommand() {
+  const command=parseCommand($('dialog-command').value);
+  if(command.type!=='confirm' && command.type!=='cancel') {
+    $('dialog-command').setCustomValidity('Dictate confirm or cancel, then review the command.');
+    $('dialog-command').reportValidity();
+    return;
+  }
+  $('dialog-command').setCustomValidity('');
+  handleCommand($('dialog-command').value);
+}
+$('dialog-process').onclick=submitDialogCommand;
+$('dialog-command').oninput=()=>{ $('dialog-command').setCustomValidity(''); };
+$('dialog-command').onkeydown=e=>{
+  if(e.key==='Enter'){e.preventDefault();submitDialogCommand();}
+};
 $('help-button').onclick=()=>$('help-dialog').showModal();
 $('close-help').onclick=()=>$('help-dialog').close();
 const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -249,37 +271,62 @@ if(SpeechRecognition){
   recognition=new SpeechRecognition();
   recognition.continuous=false;recognition.interimResults=true;recognition.maxAlternatives=1;
   recognition.onstart=()=>{
+    if(voiceSource!=='browser'){recognition.abort();return;}
     listening=true;$('mic').classList.add('listening');$('mic').setAttribute('aria-label','Stop listening');$('mic-label').textContent='Listening…';
     status('Listening. Say one command, then pause.');
   };
   recognition.onresult=e=>{
+    if(voiceSource!=='browser')return;
     let transcript='';let final=false;
     for(let i=e.resultIndex;i<e.results.length;i++){transcript+=e.results[i][0].transcript;final ||= e.results[i].isFinal;}
     $('transcript').value=transcript;
     if(final){listening=false;handleCommand(transcript);}
   };
-  recognition.onerror=e=>status({
+  recognition.onerror=e=>{if(voiceSource!=='browser')return;status({
     'not-allowed':'Microphone permission was denied. Allow microphone access in browser settings, or use typed commands.',
     'audio-capture':'No microphone was found. Connect one, or type your command.',
     'network':'The speech service could not connect. Check your connection or type your command.',
     'no-speech':'No speech was heard. Tap the microphone and try again.',
     'language-not-supported':'This speech language is unavailable in your browser. Choose another language or type your command.',
     'aborted':'Listening stopped.'
-  }[e.error]||'Speech recognition is unavailable. Please use a typed command.',true);
+  }[e.error]||'Speech recognition is unavailable. Please use a typed command.',true);};
   recognition.onend=()=>{
-    listening=false;$('mic').classList.remove('listening');$('mic').setAttribute('aria-label','Start listening');$('mic-label').textContent='Tap to speak';
+    listening=false;updateVoiceControls();
   };
-  $('mic').onclick=()=>{
-    if(listening){recognition.stop();return;}
-    window.speechSynthesis?.cancel();
-    recognition.lang=$('language').value;
-    try{recognition.start();}catch{status('Speech is still resetting. Try again in a moment.',true);}
-  };
-}else{
-  $('mic').disabled=true;$('mic-label').textContent='Voice unavailable';
-  $('mic-hint').textContent='Use typed commands below';
-  status('This browser does not provide speech recognition. Use a supported browser, or try typed commands and sample orders.');
 }
+function prepareDictation(field) {
+  window.speechSynthesis?.cancel();
+  field.focus();
+  field.select();
+  status('Ready for Wispr Flow. Use your Flow shortcut, speak, then review the inserted command. This page does not activate Flow.');
+}
+function updateVoiceControls() {
+  const wispr=voiceSource==='wispr';
+  $('wispr-guide').hidden=!wispr;
+  $('browser-language').hidden=wispr;
+  $('mic').disabled=!wispr && !recognition;
+  $('mic').classList.toggle('listening',!wispr && listening);
+  $('mic').setAttribute('aria-label',wispr?'Prepare Wispr Flow dictation':listening?'Stop listening':'Start browser microphone');
+  $('mic-label').textContent=wispr?'Prepare dictation':!recognition?'Voice unavailable':listening?'Listening…':'Browser microphone';
+  $('mic-hint').textContent=wispr?'Then use your Flow shortcut':!recognition?'Use Wispr Flow or type':'Uses browser speech recognition';
+}
+$('voice-source').onchange=()=>{
+  voiceSource=$('voice-source').value;
+  if(recognition && listening)recognition.abort();
+  listening=false;
+  window.speechSynthesis?.cancel();
+  updateVoiceControls();
+  status(voiceSource==='wispr'?'Wispr Flow mode: prepare the text field, dictate with Flow, then review.':'Browser microphone mode: choose a language and tap the microphone.');
+};
+$('mic').onclick=()=>{
+  if(voiceSource==='wispr')return prepareDictation($('transcript'));
+  if(!recognition)return;
+  if(listening){recognition.stop();return;}
+  window.speechSynthesis?.cancel();
+  recognition.lang=$('language').value;
+  try{recognition.start();}catch{status('Speech is still resetting. Try again in a moment.',true);}
+};
+updateVoiceControls();
 $('greeting-date').textContent=new Date().toLocaleDateString('en-IN',{timeZone:'Asia/Kolkata',weekday:'long',day:'numeric',month:'long'}).toUpperCase();
 window.addEventListener('storage',e=>{
   if(e.key!==KEY)return;
