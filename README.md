@@ -88,10 +88,3 @@ See docs/TESTING.md for manual microphone and Docker checks.
 
 No paid speech or AI service is configured. No API secret is embedded.
 A later version could add a replaceable speech-provider adapter and a server-side model, but those are not claimed here.
-
-## Submission status
-This repository is the working prototype deliverable. A YouTube demo and final PDF pitch must still be recorded/exported and submitted.
-Do not claim real-user validation or measured accuracy without conducting the pilot.
-
-## Ownership
-Built for HemaBharsat's hackathon prototype. No license grant is added automatically; choose a project license before inviting redistribution.
