@@ -1,0 +1,6 @@
+.git
+.openai
+tests
+node_modules
+*.zip
+*.tar.gz

@@ -1,0 +1,27 @@
+name: Prototype checks
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test-and-container:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm test
+      - run: docker compose build
+      - run: docker compose up -d
+      - name: Check main screen and health
+        run: |
+          for attempt in $(seq 1 20); do
+            if curl --fail http://localhost:3000/health; then break; fi
+            sleep 1
+          done
+          curl --fail http://localhost:3000/ | grep 'DabbaBolo'
+          curl --fail http://localhost:3000/health
+      - if: always()
+        run: docker compose down

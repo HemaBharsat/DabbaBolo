@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#173e35">
+<meta name="description" content="Speak your orders. Get back to cooking. A voice-first tiffin order book.">
+<title>DabbaBolo · Your kitchen, in order</title>
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app-shell">
+<aside class="sidebar">
+<a class="brand" href="./"><img src="logo.svg" width="42" height="42" alt=""><span>Dabba<span class="brand-accent">Bolo</span><small>YOUR VOICE. YOUR BUSINESS.</small></span></a>
+<div class="kitchen-label">MY KITCHEN</div>
+<nav aria-label="Main navigation">
+<button class="nav-item active" data-view="orders"><span aria-hidden="true">▦</span> Order book</button>
+<button class="nav-item" data-view="cooking"><span aria-hidden="true">♨</span> Cooking plan</button>
+<button class="nav-item" data-view="payments"><span aria-hidden="true">₹</span> Payments</button>
+</nav>
+<div class="sidebar-note"><span class="note-icon">“</span><h3>A little less admin.<br>A little more cooking.</h3><p>Your next order is just a conversation away.</p></div>
+<div class="sidebar-bottom"><div class="avatar">DB</div><div><strong>My tiffin kitchen</strong><small>Local prototype · this device</small></div></div>
+</aside>
+<main>
+<header class="topbar"><span>Made for kitchens like yours <span aria-hidden="true">✦</span></span><div><button id="help-button" class="text-button">How it works</button><span class="prototype-tag">PROTOTYPE</span></div></header>
+<section class="page-heading"><div><div class="eyebrow" id="greeting-date"></div><h1 id="page-title">Your kitchen, in order.</h1><p id="page-subtitle">You do the cooking. Let your voice handle the orders.</p></div><button id="new-order" class="button light">＋ Add manually</button></section>
+<section class="voice-panel" aria-labelledby="voice-title">
+<div class="voice-copy"><span class="voice-eyebrow">SAY IT. CHECK IT. SAVE IT.</span><h2 id="voice-title">Bolo. Order ho gaya.</h2><p>Speak in English, Hindi or Marathi.<br>We’ll help turn your words into an order.</p>
+<div class="language-row"><label for="language">Speak in</label><select id="language"><option value="en-IN">English / Hinglish</option><option value="mr-IN">मराठी · Marathi</option><option value="hi-IN">हिन्दी · Hindi</option></select><label class="readback"><input id="readback" type="checkbox" checked> Read back</label></div>
+</div>
+<div class="voice-action"><button id="mic" class="mic-button" aria-label="Start listening"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="11" y="3" width="10" height="17" rx="5"/><path d="M6 14v2a10 10 0 0 0 20 0v-2M16 26v4M11 30h10"/></svg></button><strong id="mic-label">Tap to speak</strong><span id="mic-hint">One order at a time</span></div>
+<div class="tiffin-art" aria-hidden="true"><div class="steam s1"></div><div class="steam s2"></div><div class="steam s3"></div><div class="handle"></div><div class="lid"></div><div class="tier top-tier"><i></i></div><div class="tier bottom-tier"><i></i></div><span class="sparkle">✦</span><span class="art-caption">Freshly spoken.<br>Perfectly noted.</span></div>
+</section>
+<div class="voice-status" id="status" role="status" aria-live="polite">Ready when you are. Review every order before saving.</div>
+<section class="input-panel">
+<form id="command-form"><label for="transcript">Your words</label><div class="command-row"><input id="transcript" placeholder='Try “Tomorrow Rahul la don veg dabbe, pratyeki 90 rupaye”' autocomplete="off" maxlength="1000"><button class="button dark" type="submit">Review command</button></div></form>
+<div class="examples"><span>TRY A SAMPLE</span><button data-sample="Tomorrow Rahul la don veg dabbe, pratyeki 90 rupaye. Ek bina kandyacha. Payment baki.">＋ Rahul’s order</button><button data-sample="उद्या स्नेहाला तीन व्हेज डबे प्रत्येकी ८० रुपये">＋ मराठी ऑर्डर</button><button data-sample="How many tiffins for tomorrow?">Cooking total</button></div>
+</section>
+<section id="draft-panel" class="review-panel" hidden aria-labelledby="review-title">
+<div class="section-top"><div><div class="eyebrow">NOT SAVED YET</div><h2 id="review-title">Does this sound right?</h2></div><button id="cancel-draft" class="text-button">Cancel</button></div>
+<p id="draft-warning" class="warning"></p>
+<form id="order-form"><div class="form-grid">
+<label>Customer<input id="customer" required maxlength="80" placeholder="Customer name"></label>
+<label>Delivery date<input id="delivery-date" type="date" required></label>
+<label>Tiffins<input id="quantity" type="number" min="1" max="200" step="1" required></label>
+<label>Price per tiffin (₹)<input id="price" type="number" min="1" max="10000" step="1" required></label>
+<label>Meal<select id="meal"><option>Veg</option><option>Non-veg</option><option>Jain</option></select></label>
+<label>Time<select id="slot"><option>Lunch</option><option>Dinner</option></select></label>
+<label class="notes-field">Special instructions<input id="notes" maxlength="500" placeholder="e.g. One tiffin without onion"></label>
+</div><div class="review-footer"><span id="draft-total">Check the details, then confirm.</span><button class="button coral" type="submit">Confirm & save order</button></div></form>
+</section>
+<section class="stats" aria-label="Selected day totals">
+<div class="stat"><span>Tiffins to prepare</span><strong id="stat-tiffins">0</strong><small id="stat-order-count">Across 0 orders</small><span class="stat-symbol" aria-hidden="true">♨</span></div>
+<div class="stat"><span>Order value</span><strong id="stat-revenue">₹0</strong><small>For the selected day</small><span class="stat-symbol" aria-hidden="true">₹</span></div>
+<div class="stat"><span>Payments pending</span><strong id="stat-pending">₹0</strong><small id="stat-pending-count">All settled</small><span class="stat-symbol" aria-hidden="true">◷</span></div>
+</section>
+<section class="book-panel">
+<div class="section-top"><div><h2 id="list-title">The order book</h2><p id="list-caption">Good food starts with a clear plan.</p></div><div class="date-filters"><button id="today" class="chip selected">Today</button><button id="tomorrow" class="chip">Tomorrow</button><input id="filter-date" type="date" aria-label="Filter delivery date"></div></div>
+<div class="list-tools"><input id="search" type="search" placeholder="Search customers…" aria-label="Search customers"><div><button id="demo-data" class="text-button">Load sample orders</button><button id="export" class="text-button">Export backup</button><button id="import" class="text-button">Restore backup</button><input id="import-file" type="file" accept=".json,application/json" hidden></div></div>
+<div id="order-list"></div>
+</section>
+<footer><span><strong>DabbaBolo</strong> · Built for the hands that feed us.</span><span>Saved on this browser · Export to keep a backup</span></footer>
+</main></div>
+<dialog id="action-dialog"><form method="dialog"><div class="eyebrow" id="dialog-eyebrow">A QUICK CHECK</div><h2 id="dialog-title"></h2><p id="dialog-message"></p><div id="dialog-details"></div><div class="dialog-actions"><button id="dialog-mic" type="button" class="button light">Speak</button><button value="cancel" class="button light">Cancel</button><button id="dialog-confirm" value="confirm" class="button coral">Confirm</button></div></form></dialog>
+<dialog id="help-dialog"><h2>Say hello to an easier order book.</h2><ol><li>Choose a speech language and tap the microphone.</li><li>Say the customer, date, quantity and price.</li><li>Check the review card. Speak “make that three tiffins” to correct quantity.</li><li>Say “confirm” or tap Confirm & save.</li></ol><p><strong>Try:</strong> “Tomorrow give Rahul two veg tiffins at 90 rupees.”</p><p><strong>Payments:</strong> “Mark Rahul’s payment as received.” If several unpaid orders match, choose the order on screen.</p><p><strong>Voice availability:</strong> Requires a supported browser, microphone permission and usually internet. Browser speech services may process audio remotely. No recording is stored by DabbaBolo. Typed commands and clearly labelled samples work without speech recognition.</p><p><strong>Prototype limits:</strong> Uses phrase matching, not a general AI model. Always check names, prices, dates and food instructions. Data is stored only in this browser; there is no account or cloud sync. This is not an allergy-safety system.</p><button id="close-help" class="button dark">Got it</button></dialog>
+<script type="module" src="app.js"></script>
+</body></html>
