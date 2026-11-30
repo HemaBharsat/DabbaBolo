@@ -74,3 +74,18 @@ test('summary command uses requested date',()=>{
 test('payment parsing does not strip letters from customer names',()=>{
   assert.equal(parse('Mark Rishabh’s payment as received').customer,'rishabh');
 });
+
+test('payment completion synonyms from dictation resolve the customer',()=>{
+  for(const word of ['completed','settled','done','received','paid']){
+    assert.deepEqual(parse("Mark Rahul's payment as "+word+"."),{type:'payment',customer:'rahul'});
+  }
+});
+test('negative or partial payment completion does not propose receipt',()=>{
+  for(const phrase of ["Rahul's payment is not completed","Rahul's payment isn't settled","Rahul's payment has never been received","Rahul's payment is partially completed","Rahul's payment is pending"]){
+    assert.equal(parse(phrase).type,'unknown',phrase);
+  }
+});
+test('payment status matching uses whole words',()=>{
+  assert.equal(parse("Mark Rahul's payment as uncompleted.").type,'unknown');
+});
+

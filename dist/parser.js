@@ -52,9 +52,9 @@ export function parseCommand(raw, draft = null, today = indiaToday()) {
   const tomorrow = /(?:tomorrow|udya|उद्या|कल|kal)/u.test(text);
   const date = tomorrow ? dayAfter(today) : today;
   if (/(how many|total|किती|कितने|kitne|kiti|summary|cooking total)/u.test(text)) return {type:'summary',date};
-  if (/(payment|paid|पैसे|पेमेंट|पैसा)/u.test(text) && /(received|paid|मिळाले|जमा|मिला|मिल गए|झाले|आले|mil gaye)/u.test(text) && !new RegExp(unit,'u').test(text)) {
-    if (/(not|unpaid|pending|nahi|नहीं|नाही|बाकी)/u.test(text)) return {type:'unknown',message:'Payment was not marked received. Use the order’s payment button to review its status.'};
-    const ignored = new Set(['mark','payment','received','paid','as','is','has','been','पैसे','पेमेंट','पैसा','मिळाले','जमा','मिला','मिल','गए','झाले','आले','mil','gaye']);
+  if (/(payment|paid|पैसे|पेमेंट|पैसा)/u.test(text) && /(\b(?:received|paid|completed|settled|done)\b|मिळाले|जमा|मिला|मिल गए|झाले|आले|mil gaye)/u.test(text) && !new RegExp(unit,'u').test(text)) {
+    if (/(\b(?:not|unpaid|pending|never|incomplete|partially|partly|nahi)\b|n['’]t\b|नहीं|नाही|बाकी)/u.test(text)) return {type:'unknown',message:'Payment was not marked received. Use the order’s payment button to review its status.'};
+    const ignored = new Set(['mark','payment','received','paid','completed','settled','done','as','is','has','been','पैसे','पेमेंट','पैसा','मिळाले','जमा','मिला','मिल','गए','झाले','आले','mil','gaye']);
     const person = text.replace(/['’]s/g,'').split(' ').filter(word=>!ignored.has(word)).join(' ').trim().replace(/(?:चे|के|ला)$/u,'').trim();
     return person ? {type:'payment',customer:person} : {type:'unknown',message:'Say whose payment was received.'};
   }
@@ -107,3 +107,4 @@ export function totals(orders) {
     orders:a.orders + 1
   }), {quantity:0,revenue:0,pending:0,orders:0});
 }
+
