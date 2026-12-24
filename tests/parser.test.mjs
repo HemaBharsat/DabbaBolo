@@ -89,3 +89,15 @@ test('payment status matching uses whole words',()=>{
   assert.equal(parse("Mark Rahul's payment as uncompleted.").type,'unknown');
 });
 
+
+test('customer names containing kal do not shift the delivery date',()=>{
+  for(const name of ['Kalpana','कल्याणी']){
+    assert.equal(parse(name+' 2 tiffins at 90').order.date,today);
+  }
+  assert.equal(parse('Kal Rahul 2 tiffins at 90').order.date,dayAfter(today));
+});
+test('reject fractional and negative quantities and prices before normalization',()=>{
+  for(const phrase of ['Rahul १.५ tiffins','Rahul -२ tiffins','Rahul 2 tiffins at ₹-90','Rahul 2 tiffins at ९०.५']){
+    assert.equal(parse(phrase).type,'unknown',phrase);
+  }
+});

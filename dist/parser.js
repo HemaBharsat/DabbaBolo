@@ -45,11 +45,11 @@ export function validateOrder(order) {
 }
 export function parseCommand(raw, draft = null, today = indiaToday()) {
   const text = normalize(raw);
-  if (/(?:^|\s)-\d|\d+\.\d+/.test(raw)) return {type:'unknown',message:'Use positive whole numbers for quantities and rupee prices in this prototype.'};
+  if (/[-−]\s*[0-9०-९]|[0-9०-९]\.[0-9०-९]/u.test(raw)) return {type:'unknown',message:'Use positive whole numbers for quantities and rupee prices in this prototype.'};
   if (!text) return { type:'unknown', message:'Speak an order, or type it below.' };
   if (/^(confirm|save|save order|yes confirm|पक्का|सेव्ह|पुष्टी|हाँ|हो)$/.test(text)) return {type:'confirm'};
   if (/^(cancel|cancel order|रद्द|रद्द करा)$/.test(text)) return {type:'cancel'};
-  const tomorrow = /(?:tomorrow|udya|उद्या|कल|kal)/u.test(text);
+  const tomorrow = /(?:^|[^\p{L}\p{M}])(?:tomorrow|udya|उद्या|कल|kal)(?![\p{L}\p{M}])/u.test(text);
   const date = tomorrow ? dayAfter(today) : today;
   if (/(how many|total|किती|कितने|kitne|kiti|summary|cooking total)/u.test(text)) return {type:'summary',date};
   if (/(payment|paid|पैसे|पेमेंट|पैसा)/u.test(text) && /(\b(?:received|paid|completed|settled|done)\b|मिळाले|जमा|मिला|मिल गए|झाले|आले|mil gaye)/u.test(text) && !new RegExp(unit,'u').test(text)) {
