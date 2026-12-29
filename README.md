@@ -14,6 +14,14 @@ Switch from Lunch to Dinner for the evening board. The palette follows the selec
 
 [Phone layout at dinner](docs/dinner-mobile.png)
 
+![Lunch and Dinner illustrations for each tab](docs/scenes.png)
+
+## Wall calendar
+
+Open the date beside the service switch or the last delivery date in a repeating order. A pencil circle marks the selection and a dot marks today in India. Use the arrow keys to move between days, Page Up or Page Down to change months, and Enter to choose. Escape leaves the date unchanged.
+
+<img src="docs/calendar-day.png" alt="Lunch calendar" width="285"> <img src="docs/calendar-night.png" alt="Dinner calendar" width="285">
+
 ## Work through a service
 
 - **Board** — Press `/` to search names, areas, meals or notes. Combine an area and an order filter to see the matching box count and value. Sort by a column heading on desktop.

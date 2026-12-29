@@ -38,7 +38,7 @@ main{margin-left:var(--rail);max-width:1580px;padding:0 var(--edge) 40px;outline
 .dates button,.group button,.datebar>button{background:none;border:0;padding:8px;min-height:34px}
 .dates button:hover,.datebar>button:hover,.group button:hover{background:#e7eee7}
 .dates .icon{width:16px}.when{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;min-width:139px;font-size:13px;cursor:pointer}
-.when input{position:absolute;inset:0;opacity:0;cursor:pointer;height:100%;padding:0}.when input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
+
 .datebar>button{font-size:13px;color:var(--green)}.datebar>.today{color:var(--muted)}
 .group{background:#e9ebe4;border-radius:10px;padding:4px;gap:3px}.group button{padding-inline:17px;color:#56635f}.group .selected,.group .selected:hover{background:white;color:var(--ink);box-shadow:0 1px 4px #162f2921}.group .selected .icon{color:#ab6109}
 .title{margin:32px 0 27px}.title p{margin-top:8px;display:flex;align-items:center;gap:9px;font-size:13px}
@@ -115,7 +115,7 @@ dialog{margin:auto 0 0;width:100%;max-width:none;border-radius:18px 18px 0 0}.mo
 
 /* Dinner changes the entire workspace, including native controls and dialogs. */
 .nightSky{display:none}
-.moonrise{width:1.55em;height:1.08em;vertical-align:top;margin-left:.2em;overflow:visible}
+.emblem{width:1.55em;height:1.08em;vertical-align:top;margin-left:.2em;overflow:visible}
 .meter i,.big{transform-origin:left center}
 .group button{flex:1;min-width:max-content}
 .foot{flex-wrap:wrap}
@@ -191,7 +191,7 @@ dialog{margin:auto 0 0;width:100%;max-width:none;border-radius:18px 18px 0 0}.mo
 @media(max-width:640px){
   .group .icon{display:block;width:14px;height:14px}
   .group button{gap:4px}
-  .moonrise{width:1.32em}
+  .emblem{width:1.32em}
   #motion{margin:0;padding:4px}
   .foot{justify-content:space-around}
 }
@@ -209,7 +209,7 @@ dialog{margin:auto 0 0;width:100%;max-width:none;border-radius:18px 18px 0 0}.mo
   [data-motion=on] .dates button:hover .icon{transform:scale(1.2)}
   [data-motion=on] [data-action=edit]:hover .icon{transform:rotate(-12deg)}
   [data-motion=on] details[open] .between{animation:expand .23s ease-out}
-  [data-motion=on] .moonrise g,[data-motion=on] .nightSky circle{animation:glimmer 2.2s ease-in-out infinite alternate}
+  [data-motion=on] .sparkles,[data-motion=on] .nightSky circle{animation:glimmer 2.2s ease-in-out infinite alternate}
   [data-motion=on] .nightSky circle:nth-of-type(2){animation-delay:-1.4s}
   [data-motion=on] .nightSky path:last-child{animation:light-beam 3.6s ease-in-out infinite alternate}
   [data-motion=on] .urgent{animation:expand .3s ease-out}
@@ -225,3 +225,60 @@ dialog{margin:auto 0 0;width:100%;max-width:none;border-radius:18px 18px 0 0}.mo
   #segments button,.jobs button{flex-shrink:0}
   #segments button:not(.selected) span,.jobs button:not(.selected) span{display:none}
 }
+/* Hanging service calendar */
+.mini{display:inline-grid;place-items:center;width:25px;height:25px;border:1px solid #c4b9a6;border-top:6px solid #b34c33;border-radius:4px;box-shadow:0 2px #dbd0b8;color:#283530;background:#fff9e7;font:700 12px Georgia,serif;position:relative;flex:none}
+.mini:before,.mini:after{content:'';width:2px;height:5px;background:#72594a;position:absolute;top:-8px;left:4px;border-radius:2px}.mini:after{left:auto;right:4px}
+#date{padding:4px 8px;color:var(--ink)}.enddate{font-size:13px;font-weight:600}.enddate button{margin-top:6px;width:100%;justify-content:flex-start}
+dialog.wall{--stock:#fffaf0;--type:#2d382f;--edgeink:#836747;--weekend:#b63e27;--pick:#195742;--ring:#b74832;--sep:#dcd4bd;
+  position:fixed;inset:0;margin:auto;padding:0 9px 18px;width:min(448px,98vw);max-width:none;max-height:98dvh;background:transparent!important;box-shadow:none;border:none;border-radius:0;color:var(--type)!important;transform-origin:50% 10px;scrollbar-width:thin}
+.wall::backdrop{background:#0c1d19b5;backdrop-filter:blur(5px)}
+[data-service=dinner] dialog.wall{--stock:#29273e;--type:#fff3de;--edgeink:#c5bddb;--weekend:#ffc59b;--pick:#e9ceff;--ring:#ffc18b;--sep:#57516a}
+.cord{height:clamp(30px,6dvh,55px);overflow:hidden}.cord svg{height:100%;width:100%}
+.sheets{position:relative;border-radius:5px;isolation:isolate;background:var(--stock);box-shadow:0 18px 42px #0a0f1d70,0 3px var(--sep),0 6px 0 -1px var(--stock),0 7px 0 -1px var(--sep),0 11px 0 -2px var(--stock)}
+.panorama{position:relative}.printscape{display:block;width:100%;border-radius:5px 5px 0 0}
+dialog.wall button,dialog.wall select{color:var(--type)!important;background:none!important;border:0;min-height:0;padding:0}
+dialog.wall button:disabled{opacity:.32;cursor:default}
+dialog.wall button:not(:disabled):hover{background:color-mix(in srgb,var(--type) 10%,transparent)!important}
+dialog.wall .panorama button{position:absolute;top:9px;left:10px;color:white!important;background:#11182a91!important;border-radius:50%;width:33px;height:33px}
+dialog.wall .panorama button:hover:not(:disabled){background:#11182acf!important}
+.rings{display:flex;height:0;position:relative;justify-content:space-evenly;align-items:center;z-index:1}
+.rings i{position:relative;width:5px;height:21px;border-radius:4px;background:linear-gradient(90deg,#403733,#f4eddd 40%,#928979 71%,#463d35);box-shadow:1px 1px 2px #100f1166}
+.rings i:before,.rings i:after{content:'';position:absolute;left:-2px;top:-2px;width:9px;height:9px;background:#211c22;z-index:-1;border-radius:50%;box-shadow:0 1px #ffffff66}.rings i:after{top:auto;bottom:-2px}
+.page{padding:21px 22px 16px}
+.monthbar .row{gap:3px;flex-wrap:nowrap;justify-content:center}
+dialog.wall select{width:auto;font:normal 26px Georgia,serif;letter-spacing:-.8px;appearance:auto;cursor:pointer}
+dialog.wall select option{background:var(--stock);font:16px 'Segoe UI',sans-serif}
+dialog.wall select[aria-label=Year]{font-size:20px;color:var(--edgeink)!important}
+.monthbar button{width:36px;height:36px}
+.week,.monthdays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;transform-origin:50% 0}
+.week{color:var(--edgeink);font-size:11px;letter-spacing:1px;font-weight:650;text-transform:uppercase;margin:13px 0 4px;border-block:1px solid var(--sep);padding:9px 0}
+dialog.wall .monthdays button{height:clamp(37px,5.4dvh,48px);position:relative;font:normal 20px Georgia,serif}
+dialog.wall .monthdays button:nth-child(7n+1),.week span:first-child{color:var(--weekend)!important}
+dialog.wall .monthdays [aria-pressed=true]{font-weight:bold}
+.monthdays [aria-pressed=true]:before{content:'';position:absolute;width:39px;height:78%;border:2px solid var(--ring);border-radius:57% 43% 55% 45%;transform:rotate(-10deg)}
+.monthdays [aria-current=date]:after{content:'';background:var(--pick);border-radius:100%;width:5px;height:5px;position:absolute;bottom:3px}
+.calfoot{border-top:1px solid var(--sep);margin-top:8px;padding-top:12px;font-size:12px;color:var(--edgeink)}
+.calfoot b{display:block;font-size:14px;color:var(--type)}dialog.wall .calfoot button{padding:9px 18px;border:1px solid var(--sep);color:var(--pick)!important}
+@media(max-width:640px){
+  #date{padding:3px 4px;gap:6px;font-size:12px}.when .mini{width:22px;height:22px;font-size:11px}
+  .page{padding:18px 12px 12px}.monthbar{gap:4px}dialog.wall select{font-size:22px}dialog.wall select[aria-label=Year]{font-size:17px}
+  .monthdays [aria-pressed=true]:before{width:min(10vw,38px)}
+}
+@media(max-width:420px){.datebar>button{display:none}.title h1{font-size:clamp(28px,8.6vw,35px)}}
+@media(max-height:675px){.page{padding-block:14px 8px}.week{margin:6px 0 3px;padding:5px 0}.calfoot{margin-top:3px;padding-top:6px}.printscape{max-height:105px;object-fit:cover;object-position:bottom}}
+@media(max-height:510px){.printscape{max-height:54px}.cord{height:22px}}
+@media(prefers-reduced-motion:no-preference){
+  [data-motion=on] .rays{transform-origin:40px 29px;animation:sunspin 30s linear infinite}
+  [data-motion=on] .steam path{animation:simmer 2.3s infinite ease-in-out}
+  [data-motion=on] .steam path:nth-child(2){animation-delay:-.65s}
+  [data-motion=on] .steam path:last-child{animation-delay:-1.3s}
+  [data-motion=on] .pen{animation:writeNote 3.2s ease infinite}
+  [data-motion=on] .speed{animation:ride 1.9s ease-out infinite}
+}
+@keyframes sunspin{to{transform:rotate(360deg)}}
+@keyframes simmer{0%,100%{opacity:.22;transform:translateY(1px)}50%{opacity:1;transform:translateY(-3px)}}
+@keyframes ride{0%,100%{transform:translateX(0);opacity:.3}45%{opacity:1}75%{transform:translateX(-5px);opacity:.1}}
+@keyframes writeNote{20%,75%{transform:none}34%,55%{transform:translate(-4px,1px)}42%,64%{transform:translate(0,-2px)}}
+
+.monthdays>span{align-self:center;opacity:.36;font:normal 17px Georgia,serif}
+.monthdays{grid-auto-rows:1fr}

@@ -209,7 +209,7 @@ function enterService(shift){
     animate(control,[{opacity:.45},{opacity:1}],250);
     animate(control?.querySelector('svg'),[{transform:'rotate(-90deg) scale(.5)'},{transform:'none'}],460);
     animate(document.querySelector('.ticket .art'),[{transform:'rotate(-16deg) translateY(14px)',opacity:0},{transform:'rotate(4deg) translateY(-2px)',opacity:1},{transform:'none',opacity:1}],600);
-    animate(document.querySelector('.moonrise'),[{transform:'translate(-9px,16px) rotate(-38deg)',opacity:0},{transform:'none',opacity:1}],640);
+    animate(document.querySelector('.emblem'),[{transform:'translate(-9px,16px) rotate(-38deg)',opacity:0},{transform:'none',opacity:1}],640);
     animate(document.querySelector('.meter i'),[{transform:'scaleX(0)'},{transform:'scaleX(1)'}],620);
     animate(document.querySelector('.blend'),[{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0)'}],520);
     animate(document.querySelector('.scooter'),[{transform:'translateX(-18px)'},{transform:'translateX(2px)'},{transform:'none'}],680);
@@ -224,13 +224,155 @@ function acknowledge(actions){
   });
   animate(document.querySelector('.big'),[{transform:'scale(.95)'},{transform:'none'}],350);
 }
-const moon=`<svg class="moonrise" aria-hidden="true" viewBox="0 0 84 58">
-  <path fill="#ffcd8b" d="M43 8a20 20 0 1 0 17 29A21 21 0 0 1 43 8Z"/>
-  <g fill="#eee1ff"><path d="M60 7q1 7 7 8-6 1-7 8-1-7-7-8 6-1 7-8ZM11 28q1 5 5 6-4 1-5 6-1-5-5-6 4-1 5-6Z"/>
-  <circle cx="73" cy="31" r="1.8"/><circle cx="22" cy="9" r="1.6"/><circle cx="63" cy="48" r="1.3"/></g></svg>`;
+// Small enamel illustrations beside the service headings.
+function emblem(){
+  const night=slot==='Dinner',ink=night?'#eee7ff':'#21473f',metal=night?'#a799df':'#75b097';
+  const light=night?'#ffca8a':'#ffc451',paper=night?'#393455':'#fff6d8';
+  const marks=night?`<path stroke="none" fill="${light}" d="M73 4q0 6 5 6-5 1-5 7-1-6-6-7 5 0 6-6M10 26q0 5 4 5-4 1-4 6-1-5-5-6 4 0 5-5"/>`:'';
+  const motifs={
+    Board:night?`<path fill="${light}" stroke="none" d="M43 8a20 20 0 1 0 17 29A21 21 0 0 1 43 8Z"/>
+      <g class="sparkles" fill="${ink}" stroke="none"><path d="M60 7q1 7 7 8-6 1-7 8-1-7-7-8 6-1 7-8ZM11 28q1 5 5 6-4 1-5 6-1-5-5-6 4-1 5-6Z"/>
+      <circle cx="73" cy="31" r="1.8"/><circle cx="22" cy="9" r="1.6"/><circle cx="63" cy="48" r="1.3"/></g>`:
+      `<circle cx="40" cy="29" r="15" fill="${light}" stroke="#ab611a"/><g class="rays" stroke="#b76b19" stroke-width="3">${Array.from({length:12},(_,i)=>`<path transform="rotate(${30*i} 40 29)" d="M40 8V${i%2?5:2}"/>`).join('')}</g><path stroke="white" d="M30 26q1-5 7-7"/>`,
+    Kitchen:`${marks}<g class="steam" stroke="${night?light:ink}"><path d="M26 19q4-3 1-7t1-6"/><path d="M42 12q4-3 1-6t0-4"/><path d="M57 18q4-4 1-7t0-5"/></g>
+      <path fill="${metal}" d="M19 30h46l-2 13q-1 9-11 9H32q-10 0-11-9Z"/><path d="M19 33h-6q-8 5 8 8m44-8h6q8 5-8 8"/>
+      <path d="M18 29q3-10 24-10t24 10ZM17 29h50v4H17z" fill="${light}"/><rect x="36" y="15" width="12" height="5" rx="2" fill="${ink}"/><path stroke="${paper}" d="M26 37l1 6q1 4 6 4m-3-23 4-1"/>`,
+    Dispatch:`${night?'<path fill="#ffcd8b" opacity=".58" stroke="none" d="M65 20 84 14V31L65 24Z"/>':''}
+      <g class="speed"><path d="M4 25h8M1 32h9M6 39h4"/></g>
+      ${[23,62].map(x=>`<circle cx="${x}" cy="44" r="8" fill="${paper}"/><circle cx="${x}" cy="44" r="3" fill="${ink}"/>`).join('')}
+      <path d="M12 41q2-15 14-15h8l7 13h5l8-13-4-9h8l4 16-12 12H34v-4Z" fill="${metal}"/>
+      <path d="M51 40q12-13 23 1H51ZM51 15h11q5 4 0 8H51z" fill="${light}"/>
+      <path d="M44 16h9l-5-7h-4"/><rect x="14" y="23" width="24" height="5" rx="2" fill="${ink}"/>
+      <rect x="12" y="7" width="20" height="16" rx="3" fill="${light}"/><path d="M12 15h20M22 7v16M18 7V4h8v3M9 53h64"/>`,
+    Activity:`${marks}<g transform="rotate(-8 40 30)"><rect x="18" y="8" width="36" height="44" rx="3" fill="${metal}"/><rect x="21" y="6" width="36" height="43" rx="3" fill="${paper}"/>
+      <path d="M27 6v43M32 16h17m-17 8h13m-13 8h7m-7 8h8M17 14h6m-6 10h6m-6 10h6m-6 10h6"/>
+      <g class="pen"><path d="M44 41l2-10 16-16q3-3 7 2l-1 4-16 16Z" fill="${light}"/><path d="M46 31l6 6m6-18 6 6M44 41l3-4"/></g></g>`
+  };
+  return `<svg class="emblem" data-scene="${tab}" viewBox="0 0 84 58" aria-hidden="true" stroke="${ink}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" fill="none">${motifs[tab]}</svg>`;
+}
+
+// A landscape print above the tear-off calendar pages.
+function landscape(){
+  const night=slot==='Dinner';
+  const wall=night?['#504c83','#635890','#454675']:['#e78953','#ffe0a1','#dc8356'];
+  const roof=night?'#272849':'#91462a',tree=night?'#222444':'#21493b';
+  const houses=[[0,100,52,27],[42,86,47,40],[82,99,55,27],[125,82,38,43],[158,94,60,32],[214,102,58,24],[263,91,55,35],[317,78,44,48],[357,95,71,31]];
+  return `<svg class="printscape" viewBox="0 0 420 145" aria-hidden="true">
+    <defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="${night?'#222450':'#ffb464'}"/><stop offset="1" stop-color="${night?'#b489b8':'#ffeac2'}"/></linearGradient></defs>
+    <path fill="url(#sky)" d="M0 0H420V145H0Z"/>
+    ${night?`<path fill="#ffedbe" d="M296 22a25 25 0 1 0 24 32q-30 2-24-32Z"/>
+    <g class="sparkles" fill="#fff4c9">${Array.from({length:31},(_,i)=>`<circle cx="${(i*97+16)%420}" cy="${(i*17+7)%67}" r="${i%4===0?1.6:.86}"/>`).join('')}</g>`:
+    `<circle fill="#fff4bc" cx="293" cy="49" r="28"/>
+    <path fill="#fff1d0" d="M227 56q7-8 23-5 10-12 22-2 15-2 22 7ZM29 43q6-6 22-6 10-14 26-6 11-4 19 6 15 0 20 6Z"/>
+    <path stroke="#65402a" stroke-width="2" fill="none" d="M129 29q8-3 13 4 4-8 13-6M158 19q5-1 9 4 3-6 9-5M199 40q5-1 9 4 3-6 9-5"/>`}
+    <path fill="${night?'#555086':'#d48251'}" d="M0 62q47 16 88-3t83 6q41 18 84 2l17-4 13 2 62-24 45 17 28-7v72H0Z"/>
+    <path fill="${night?'#383764':'#557760'}" d="M0 61l68 17 49-4q41 7 85-6l21-13 22 4 37 17 67 10 71-21v74H0Z"/>
+    <g fill="${roof}"><path d="M121 77h45v8h-45zM127 70l16-12 16 12v2h-32zM141 58V39l2 1v18zM143 40l17 4-17 4Z"/><path d="M131 70h24v9h-24z" fill="${wall[1]}"/></g>
+    ${houses.map(([x,y,w,h],i)=>`<g transform="translate(${x} ${y})"><rect width="${w}" height="${h}" fill="${wall[i%3]}"/>
+    <path fill="${roof}" d="M-4 2l11-10h${w-14}l11 10Z"/>
+    ${Array.from({length:Math.floor(w/12)},(_,j)=>`<path fill="${night&&(i+j)%3?'#ffd484':tree}" d="M${5+j*12} 8h6v9h-6ZM${5+j*12} 22h6v9h-6Z"/>`).join('')}</g>`).join('')}
+    <g fill="${tree}"><path d="M0 113q40 9 112 6t132 0 176-5v31H0Z"/>
+    ${[9,31,103,186,237,323,397,410].map((x,i)=>`<path transform="translate(${x} 122) scale(${.58+(i%3)*.22})" d="M-4 0v-12q-29-16 4-65 32 51 4 65V0Z"/>`).join('')}
+    <path d="M15 118q23-5 22-72h4q4 59-16 72ZM40 54Q20 45 1 63q4-17 24-19Q10 35-9 47 7 24 31 38q-6-15-25-16 22-8 33 11 8-22 32-20-20 8-24 22 23-16 37 4-25-6-35 4 17-3 24 18-17-15-33-7Z"/></g>
+    <path fill="none" stroke="${night?'#b1a3d7':'#ffde91'}" stroke-width="2" stroke-dasharray="26 16" d="M0 133H420"/>
+    <text x="405" y="24" text-anchor="end" font-family="Georgia,serif" font-style="italic" font-size="13" fill="${night?'#eee6ff':'#763c21'}">DabbaBolo</text>
+  </svg>`;
+}
+const months=Array.from({length:12},(_,i)=>new Date(2000,i,1).toLocaleString('en-US',{month:'long'}));
+const stamp=d=>new Date(d+'T12:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+const miniDate=d=>`<span class="mini" aria-hidden="true">${Number(d.slice(-2))}</span>${days[weekday(d)]}, ${stamp(d).split(' ').slice(1).join(' ')}`;
+const firstService='2000-01-01',lastService='2099-12-31';
+function wallCalendar(endField=null){
+  const selected=endField?.value||day,min=endField?day:firstService,max=endField?dayAfterN(day,365):lastService;
+  const today=indiaToday(),name=endField?'Last delivery date':'Service date';
+  const clamp=d=>d<min?min:d>max?max:d;
+  const iso=d=>d.toISOString().slice(0,10);
+  let cursor=selected;
+  const wall=document.createElement('dialog');
+  wall.className='wall';
+  wall.setAttribute('aria-label',name);
+  wall.innerHTML=`<div class="cord" aria-hidden="true"><svg viewBox="0 0 420 55" preserveAspectRatio="none"><path d="M47 60 210 8 373 60" fill="none" stroke="#ceb48a" stroke-width="2.5"/><circle cx="210" cy="9" r="6" fill="#dfbd7a" stroke="#654826" stroke-width="2"/></svg></div>
+  <div class="sheets"><div class="panorama">${landscape()}<button type="button" aria-label="Close calendar" data-cal="close">${icon('close')}</button></div>
+  <div class="rings" aria-hidden="true">${'<i></i>'.repeat(16)}</div>
+  <div class="page"><div class="between monthbar">
+    <button type="button" aria-label="Previous month" data-cal="prev">${icon('back')}</button>
+    <div class="row"><select aria-label="Month"></select><select aria-label="Year"></select></div>
+    <button type="button" aria-label="Next month" data-cal="next">${icon('next')}</button></div>
+    <div class="week">${days.map(d=>`<span>${d}</span>`).join('')}</div>
+    <div class="monthdays" role="group" aria-label="Choose a day"></div>
+    <div class="between calfoot"><span aria-live="polite">${name}<b></b></span><button type="button" data-cal="today">Today</button></div>
+  </div></div>`;
+  document.body.append(wall);
+  const find=s=>wall.querySelector(s),grid=find('.monthdays'),[month,year]=wall.querySelectorAll('select');
+  const lower=Number(min.slice(0,4)),upper=Number(max.slice(0,4));
+  year.innerHTML=Array.from({length:upper-lower+1},(_,i)=>`<option>${lower+i}</option>`).join('');
+  find('[data-cal=today]').disabled=today<min||today>max;
+  const monthDate=(y,m,n)=>iso(new Date(Date.UTC(y,m,Math.min(n,new Date(Date.UTC(y,m+1,0)).getUTCDate()))));
+  function draw(next,focus=true){
+    const previous=cursor.slice(0,7);
+    cursor=clamp(next);
+    const [y,m]=cursor.split('-').map(Number);
+    const start=cursor.slice(0,8)+'01',end=monthDate(y,m-1,31);
+    year.value=y;
+    month.innerHTML=months.map((label,i)=>`<option value="${i}" ${monthDate(y,i,31)<min||monthDate(y,i,1)>max?'disabled':''}>${label}</option>`).join('');
+    month.value=m-1;
+    find('[data-cal=prev]').disabled=start<=min;
+    find('[data-cal=next]').disabled=end>=max;
+    find('.calfoot b').textContent=stamp(cursor);
+    grid.setAttribute('aria-label',months[m-1]+' '+y);
+    const offset=weekday(start);
+    grid.innerHTML=Array.from({length:42},(_,i)=>{
+      const d=dayAfterN(start,i-offset);
+      if(d<start||d>end)return `<span aria-hidden="true">${Number(d.slice(-2))}</span>`;
+      return `<button type="button" data-day="${d}" aria-label="${days[i%7]} ${stamp(d)}" aria-pressed="${d===selected}" ${d===today?'aria-current="date"':''} ${d<min||d>max?'disabled':''} tabindex="${d===cursor?0:-1}">${Number(d.slice(-2))}</button>`;
+    }).join('');
+    if(focus&&wall.open)find('[tabindex="0"]').focus({preventScroll:true});
+    if(previous!==cursor.slice(0,7)){
+      animate(grid,[{transform:'perspective(520px) rotateX('+ (next>previous?'-':'')+'24deg)',opacity:.4},{transform:'none',opacity:1}],280);
+    }
+  }
+  function shift(by,focus=true){
+    const [y,m,n]=cursor.split('-').map(Number);
+    draw(monthDate(y,m-1+by,n),focus);
+  }
+  function choose(d){
+    wall.close();
+    if(endField){
+      endField.value=d;
+      $('endDate').innerHTML=miniDate(d);
+      $('endDate').focus();
+    }else{
+      if(d!==day)move(d);
+      $('date').focus({preventScroll:true});
+    }
+  }
+  wall.onclick=e=>{
+    if(e.target===wall){wall.close();return}
+    const b=e.target.closest('button');
+    if(!b||b.disabled)return;
+    if(b.dataset.day)return choose(b.dataset.day);
+    if(b.dataset.cal==='close')return wall.close();
+    if(b.dataset.cal==='today')return choose(today);
+    shift(b.dataset.cal==='next'?1:-1,false);
+    if(b.disabled)find('[tabindex="0"]').focus();
+  };
+  month.onchange=year.onchange=()=>draw(monthDate(+year.value,+month.value,Number(cursor.slice(-2))),false);
+  wall.onkeydown=e=>{
+    if(!e.target.dataset.day)return;
+    const step={ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7,Home:-weekday(cursor),End:6-weekday(cursor)};
+    if(Object.hasOwn(step,e.key)){e.preventDefault();draw(dayAfterN(cursor,step[e.key]))}
+    if(e.key==='PageDown'||e.key==='PageUp'){e.preventDefault();shift((e.key==='PageDown'?1:-1)*(e.shiftKey?12:1))}
+  };
+  wall.onclose=()=>{wall.remove();dialog.removeEventListener('close',dismiss)};
+  const dismiss=()=>wall.close();
+  if(endField)dialog.addEventListener('close',dismiss);
+  draw(cursor);
+  wall.showModal();
+  find('[tabindex="0"]').focus({preventScroll:true});
+  animate(wall,[{transform:'rotate(-2deg) translateY(-10px)',opacity:.5},{transform:'rotate(.7deg)',opacity:1},{transform:'none',opacity:1}],400);
+}
 let focusGroup='All',sortBy='',direction=1,job='All';
 const isManager=()=>!shared||shared.role==='owner';
-const compactDate=()=>new Date(day+'T12:00:00Z').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'});
 function render(){
   root.dataset.service=slot.toLowerCase();
   document.querySelector('meta[name="theme-color"]').content=slot==='Dinner'?'#17172a':'#183e35';
@@ -247,12 +389,12 @@ function render(){
   document.title=heading+' · DabbaBolo';
   $('main').innerHTML=`<div class="toolbar between">
   <div class="datebar"><div class="dates">${btn('prev',icon('back'),'','','Previous day')}
-  <label class="when">${icon('date')}<span>${compactDate()}${day.slice(0,4)!==indiaToday().slice(0,4)?' '+day.slice(0,4):''}</span><input id="date" aria-label="Service date" type="date" value="${day}" min="2000-01-01" max="2099-12-31"></label>${btn('next',icon('next'),'','','Next day')}</div>
+  <button id="date" class="when" data-action="calendar" aria-label="Service date, ${stamp(day)}" aria-haspopup="dialog">${miniDate(day)}</button>${btn('next',icon('next'),'','','Next day')}</div>
   ${btn('today','Today',day===indiaToday()?'today':'')}</div>
   <div class="group">${['Lunch','Dinner'].map((t,i)=>btn('slot',icon(i?'moon':'sun')+t,t===slot?'selected':'',t)).join('')}</div></div>
   ${unavailable?'<div role="alert" class="notice">Storage unavailable. Read-only samples shown. Existing records are unchanged.</div>':''}
   ${shared?`<div class="notice wraptext">${shared.online?'Connected':'Offline · edits paused'} · ${shared.role} · Kitchen ${esc(shared.owner)} · Revision ${shared.head}${shared.rejected.length?' · Skipped invalid updates '+shared.rejected.join(', '):''}</div>`:''}
-  <div class="between title"><div><h1>${heading}${slot==='Dinner'?moon:''}</h1><p><span class="state ${pending?'warn':''}">${status}</span> · ${s.active.length} order${s.active.length===1?'':'s'} · ${routes(s.active).length} route${routes(s.active).length===1?'':'s'}</p></div>
+  <div class="between title"><div><h1>${heading}${emblem()}</h1><p><span class="state ${pending?'warn':''}">${status}</span> · ${s.active.length} order${s.active.length===1?'':'s'} · ${routes(s.active).length} route${routes(s.active).length===1?'':'s'}</p></div>
     <div class="row">${tab==='Board'&&isManager()?btn('inbox',icon('messages')+'Review messages')+btn('add',icon('add')+'New order','primary'):btn('print',icon('print')+'Print sheet')+(tab!=='Board'?btn('tab','Back to board','','Board'):'')}</div></div>
   ${pending?changeBox(s):''}
   <div class="layout">
@@ -269,8 +411,8 @@ function render(){
     $('search').oninput=e=>{query=e.target.value;drawRows()};
     $('routes').onchange=e=>{area=e.target.value;drawRows();revealRows()};
   }
-  $('date').onchange=e=>{if(e.target.value&&e.target.validity.valid)move(e.target.value)};
-  $('date').onclick=e=>{try{e.target.showPicker()}catch{}};
+  document.querySelector('[data-action=prev]').disabled=day<=firstService;
+  document.querySelector('[data-action=next]').disabled=day>=lastService;
   document.querySelectorAll('[data-action="slot"],[data-action="job"]').forEach(b=>b.setAttribute('aria-pressed',b.classList.contains('selected')));
 }
 function hero(s){
@@ -376,7 +518,7 @@ function paper(s){
   <p class="space">${s.pending.length?'Review changes before packing.':''}</p>`;
 }
 function move(d){
-  if(d<'2000-01-01'||d>'2099-12-31')return;
+  if(d<firstService||d>lastService)return;
   day=d;query='';area='All routes';focusGroup='All';job='All';render();
 }
 function modal(title,html,label,fn){
@@ -419,7 +561,7 @@ function add(draft={}){
   ${field('note','Packing instructions',draft.note,'maxlength="140"')}
   <label class="check"><input type="checkbox" id="repeat" name="repeat">Repeat every week</label>
   <div id="schedule" class="gap" hidden><div class="days">${days.map((n,i)=>`<label><input type="checkbox" name="days" value="${i}" checked ${i===weekday(day)?'disabled':''}>${n}</label>`).join('')}</div>
-  ${field('end','Last delivery date',dayAfterN(day,27),'type="date" min="'+day+'" max="'+dayAfterN(day,365)+'"')}</div>`,'Save order',(v,f)=>{
+  <div class="enddate">Last delivery date<input type="hidden" name="end" value="${dayAfterN(day,27)}"><button type="button" id="endDate" data-action="calendarEnd" aria-haspopup="dialog">${miniDate(dayAfterN(day,27))}</button></div></div>`,'Save order',(v,f)=>{
     const plan={id:draft.id||uid(),name:v.name.trim(),route:v.route.trim(),qty:+v.qty,price:+v.price,note:v.note.trim(),meal:v.meal,start:day,slot,
       end:v.repeat?v.end:day,days:[weekday(day),...(v.repeat?f.getAll('days').map(Number):[])]};
     return commit({type:'add',plan},()=>{query='';area='All routes'});
@@ -562,6 +704,8 @@ async function routeAction(a,id){
       return syncMotion();
     case 'tab':tab=id;render();enterService(false);return window.scrollTo(0,0);
     case 'slot':return selectService(id);
+    case 'calendar':return wallCalendar();
+    case 'calendarEnd':return wallCalendar($('form').elements.namedItem('end'));
     case 'today':return move(indiaToday());
     case 'prev':case 'next':return move(dayAfterN(day,a==='prev'?-1:1));
     case 'focus':focusGroup=id;drawRows();revealRows();$('segments').querySelector('.selected').focus({preventScroll:true});return;
@@ -604,7 +748,7 @@ async function routeAction(a,id){
 }
 dialog.addEventListener('cancel',()=>{if(connection&&!shared)leave()});
 document.addEventListener('keydown',e=>{
-  if(dialog.open||e.ctrlKey||e.metaKey||e.altKey||e.target.matches('input,textarea,select'))return;
+  if(document.querySelector('dialog[open]')||e.ctrlKey||e.metaKey||e.altKey||e.target.matches('input,textarea,select'))return;
   if(e.key==='/'&&$('search')){e.preventDefault();$('search').focus()}
 });
 document.addEventListener('click',e=>{
