@@ -282,3 +282,113 @@ dialog.wall .monthdays [aria-pressed=true]{font-weight:bold}
 
 .monthdays>span{align-self:center;opacity:.36;font:normal 17px Georgia,serif}
 .monthdays{grid-auto-rows:1fr}
+
+/* Kitchen post */
+:root[data-service=lunch] dialog{color-scheme:light;background:white}
+dialog:has(.mailIntro,.mailSummary){
+  --wash:#fff0c8;--note:#fffdf6;--ok:#e1f3e8;--caution:#89461e;--rule:#dedfd9;
+  scrollbar-width:thin;
+}
+[data-service=dinner] dialog:has(.mailIntro,.mailSummary){
+  --wash:#393354;--note:#26263e;--ok:#363354;--caution:#ffcd93;--rule:#454559;
+}
+dialog:has(.mailIntro,.mailSummary) .modalhead{padding-block:12px;border:none}
+form:has(.mailIntro,.mailSummary){padding-top:0;gap:12px}
+.mailIntro{background:var(--wash);display:flex;align-items:center;gap:14px;padding:12px 18px 12px 10px;border-radius:12px}
+.mailIntro strong{font:normal 21px Georgia,serif;letter-spacing:-.5px}
+.mailIntro p{color:inherit;font-size:13px;margin-top:5px;line-height:1.45}
+.postbox{width:30%;flex:none;overflow:visible}
+.stationery .between:first-child{min-height:38px}
+.stationery label{font-size:14px}
+.stationery .plain,.mailSummary .plain{text-decoration:underline;text-underline-offset:3px}
+dialog .stationery #lines{display:block;background:linear-gradient(90deg,transparent 16px,#de805c80 16px 17px,transparent 17px),repeating-linear-gradient(transparent 0 29px,var(--rule) 29px 30px),var(--note);padding:0 12px 0 26px;line-height:30px;height:128px;font-size:16px;border-color:var(--rule);margin:3px 0 6px}
+[data-service=lunch] #lines::placeholder{color:#666e65}
+.mailNote{display:flex;align-items:center;gap:8px}
+.mailStats{font-size:13px;color:var(--muted);margin-top:-10px}
+.letters{display:grid;gap:8px}
+.request{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;border:1px solid var(--rule);padding:10px 12px;border-radius:12px;overflow-wrap:anywhere;font-size:14px;font-weight:400}
+label.request{cursor:pointer;transition:background .2s}
+.request small{font-size:14px}
+.request input{align-self:center}
+.request:has(:checked){background:var(--ok);border-color:var(--green)}
+.portrait{display:grid;place-items:center;border-radius:50%;background:#ffe1a2;color:#683e20;font-size:12px;font-weight:bold;height:34px}
+.request:nth-child(even) .portrait{background:#dbd2ff;color:#47386e}
+.result{display:block;color:var(--green);font-weight:600;font-size:13px;margin-top:3px}
+.held{background:var(--note);grid-template-columns:34px minmax(0,1fr)}
+.held .result{color:var(--caution);font-weight:400}
+#impact{padding:10px 0;border-block:1px dashed var(--rule);font-size:13px}
+#impact>span:last-child{display:block;color:var(--muted)}
+#impact~button:disabled{cursor:not-allowed}
+@media(max-width:480px){
+  .mailIntro{padding:12px 10px;gap:8px}.mailIntro strong{font-size:17px}.mailIntro p{font-size:12px}
+  .mailSummary{font-size:12px}.mailSummary .plain{padding-inline:0}
+}
+@media(prefers-reduced-motion:no-preference){
+  [data-motion=on] .reply{animation:pingMail 3.4s ease-in-out infinite}
+  [data-motion=on] .request:has(:checked) .portrait{animation:stampMail .32s ease-out}
+}
+@keyframes pingMail{0%,70%,100%{transform:none}80%{transform:translateY(-5px)}90%{transform:translateY(-2px)}}
+@keyframes stampMail{50%{transform:rotate(-10deg) scale(1.12)}}
+
+/* First service */
+dialog.firstRun[open]{
+  position:fixed;inset:0;display:block;margin:0;width:100vw;height:100dvh;
+  max-width:none;max-height:none;padding:0;border:none;border-radius:0;overflow:hidden;
+  background:transparent!important;box-shadow:none;--cloth:#135244;--trim:#ffc565;--sky:#fff2d2
+}
+[data-service=dinner] dialog.firstRun{--cloth:#352951;--sky:#24203b;--trim:#ffbe82}
+dialog.firstRun::backdrop{background:transparent!important;backdrop-filter:none}
+.backcloth{position:absolute;inset:0;background:var(--sky);display:flex;align-items:center;justify-content:center;flex-direction:column}
+.backcloth:before,.backcloth:after{content:"";position:absolute;left:0;right:0;height:16px;background:repeating-linear-gradient(90deg,var(--cloth) 0 34px,var(--trim) 34px 68px);mask:radial-gradient(17px at 17px 0,#000 98%,transparent) 0 0/34px 100%}
+.backcloth:before{top:0}.backcloth:after{bottom:0;transform:rotate(180deg)}
+.storyBrand{font:bold 23px Georgia,serif;letter-spacing:-1px;position:absolute;top:clamp(30px,6vh,80px);left:6vw}
+dialog.firstRun button{position:absolute;top:clamp(25px,5vh,74px);right:6vw;background:var(--sky)!important;color:inherit!important;border:1px solid currentColor!important;border-radius:40px;padding-inline:18px}
+.storyFrame{text-align:center}
+.storyFrame svg{width:min(82vw,74dvh,480px);display:block;margin:auto;animation:arrive .25s ease-out}
+.storyFrame h2{font:normal clamp(29px,5vw,54px) Georgia,serif;letter-spacing:-.045em;margin-top:3vh;animation:arrive .3s ease-out}
+.reel{display:flex;gap:7px;position:absolute;bottom:10dvh}
+.reel i{background:currentColor;opacity:.18;width:clamp(26px,8vw,54px);height:4px;border-radius:8px}
+.reel .seen{opacity:1}
+.drape{position:absolute;inset:0 49.9% 0 0;transform:translateX(-101%);background:repeating-linear-gradient(90deg,#0003,transparent 8%,#fff1 11%,#0004 17%),var(--cloth);border-right:5px double var(--trim)}
+.drape.right{inset:0 0 0 49.9%;transform:translateX(101%);border:0;border-left:5px double var(--trim)}
+.drape:after{content:"";position:absolute;inset:auto 0 6% 0;height:6px;border-block:2px solid var(--trim)}
+.unveil .drape{animation:curtains 1.13s cubic-bezier(.56,.01,.33,1)}
+.unveil .backcloth{visibility:hidden;transition:visibility 0s .34s}
+.unveil button{opacity:0}
+.openSign{transform-origin:200px 22px;animation:swingOpen 1.2s both}
+.twinkle,.whistle{animation:burst .54s ease-in-out infinite alternate}
+.scribble{stroke-dasharray:1;animation:writeOrder 1.15s linear both}
+.pencil{animation:takeOrder 1.15s linear both}
+.cooker{animation:rumble .13s ease-in-out infinite alternate}
+.valve{animation:puff .27s infinite alternate}
+.rideBy{animation:travel 1.75s linear both}
+.spokes{animation:roll .42s linear infinite}
+.street{animation:passBy 1.75s linear both}
+.receiver{animation:reach 1.55s ease-out both}
+.courier{animation:handOver 1.55s ease-out both}
+.parcel{animation:takeParcel 1.55s ease-out both}
+@keyframes arrive{from{opacity:.3;transform:translateY(9px)}}
+@keyframes swingOpen{0%{transform:rotate(-27deg)}35%{transform:rotate(12deg)}68%{transform:rotate(-5deg)}}
+@keyframes burst{from{opacity:.1;transform:translateY(4px)}to{opacity:1;transform:translateY(-4px)}}
+@keyframes writeOrder{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes takeOrder{0%{transform:none}18%{transform:translate(15px,-8px)}36%{transform:translate(30px,1px)}54%{transform:translate(46px,-9px)}72%{transform:translate(63px,-1px)}100%{transform:translate(87px,-5px)}}
+@keyframes rumble{to{transform:translateX(1.5px)}}
+@keyframes puff{to{transform:translateY(-6px)}}
+@keyframes travel{0%{transform:translateX(-165px)}26%{transform:translateX(-28px)}76%{transform:translateX(28px)}100%{transform:translateX(170px)}}
+@keyframes passBy{to{transform:translateX(-245px)}}
+@keyframes roll{to{transform:rotate(1turn)}}
+@keyframes reach{0%{transform:translateX(180px)}50%,65%{transform:none}100%{transform:translateX(39px)}}
+@keyframes handOver{0%{transform:translateX(-130px)}50%,65%{transform:none}100%{transform:translateX(-125px)}}
+@keyframes takeParcel{0%,65%{transform:none}100%{transform:translate(164px,4px)}}
+@keyframes curtains{30%,43%{transform:translateX(0)}}
+@media(max-height:480px){.storyFrame svg{width:55dvh}.storyFrame h2{font-size:24px}.storyBrand{font-size:18px}.reel{bottom:7dvh}}
+@media(prefers-reduced-motion:reduce){.firstRun *{animation:none!important}}
+@media print{dialog.firstRun[open]{display:none}}
+.guideStep{display:flex;align-items:flex-start;gap:12px}
+.guideStep .emblem,.empty .emblem{width:60px;height:45px;flex:none;margin:0}
+.guideStep p{font-size:13px;margin-top:2px}
+.content .log .line{position:relative;padding-left:24px;border:0}
+.content .log .line:before{content:"";position:absolute;left:5px;top:20px;bottom:-20px;border-left:1px dashed var(--line)}
+.content .log .line:last-child:before{display:none}
+.content .log .line:after{content:"";position:absolute;left:1px;top:17px;width:7px;height:7px;border:1px solid var(--green);border-radius:50%;background:var(--paper)}
+.content .log .line:first-of-type:after{background:var(--green)}

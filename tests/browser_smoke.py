@@ -17,6 +17,15 @@ with sync_playwright() as pw:
                 else: route.fulfill(status=404)
             p.route(url+"/**",serve)
         p.goto(url)
+        p.get_by_role('button',name='Skip intro').click()
+        p.reload()
+        p.locator('#date').wait_for()
+        assert not p.locator('.firstRun').count()
+        p.get_by_role('button',name='How it works').last.click()
+        p.get_by_role('button',name='Replay intro').click()
+        p.keyboard.press('Escape')
+        p.locator('.firstRun').wait_for(state='detached')
+        p.evaluate('scrollTo(0,0)')
         p.wait_for_timeout(300)
         def shot(n):
             if '--screenshots' in sys.argv: p.screenshot(path=f'{n}{w}.png')
@@ -54,7 +63,16 @@ with sync_playwright() as pw:
         assert p.locator('html').get_attribute('data-service')=='dinner'
         assert p.locator('tbody tr').count()==6
         hit('Review messages')
+        p.wait_for_timeout(350)
+        shot('mail'+p.locator('html').get_attribute('data-service'))
         hit('Load sample')
+        assert '3 / 30' in p.locator('#mailCount').inner_text()
+        draft=p.locator('#lines').input_value()
+        hit('Preview changes')
+        assert p.locator('.held').count()==1
+        assert p.get_by_role('button',name='Apply selected changes').is_disabled()
+        hit('Edit messages')
+        assert p.locator('#lines').input_value()==draft
         hit('Preview changes')
         assert p.locator('dialog input[type=checkbox]').count()==2
         for el in p.locator('dialog input[type=checkbox]').all():el.check()
@@ -100,7 +118,16 @@ with sync_playwright() as pw:
         hit('Start prep')
         hit('Board')
         hit('Review messages')
+        p.wait_for_timeout(350)
+        shot('mail'+p.locator('html').get_attribute('data-service'))
         hit('Load sample')
+        assert '3 / 30' in p.locator('#mailCount').inner_text()
+        draft=p.locator('#lines').input_value()
+        hit('Preview changes')
+        assert p.locator('.held').count()==1
+        assert p.get_by_role('button',name='Apply selected changes').is_disabled()
+        hit('Edit messages')
+        assert p.locator('#lines').input_value()==draft
         hit('Preview changes')
         for el in p.locator('dialog input[type=checkbox]').all():el.check()
         shot('batch')

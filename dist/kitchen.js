@@ -1,3 +1,4 @@
+import {showIntro} from './intro.js';
 import {initial,apply,summary,weekday,dayAfterN,meals,delta,validDay} from './service.js';
 import {suggest} from './suggest.js';
 import {indiaToday,parseCommand,validateOrder} from './parser.js';
@@ -225,7 +226,7 @@ function acknowledge(actions){
   animate(document.querySelector('.big'),[{transform:'scale(.95)'},{transform:'none'}],350);
 }
 // Small enamel illustrations beside the service headings.
-function emblem(){
+function emblem(scene=tab){
   const night=slot==='Dinner',ink=night?'#eee7ff':'#21473f',metal=night?'#a799df':'#75b097';
   const light=night?'#ffca8a':'#ffc451',paper=night?'#393455':'#fff6d8';
   const marks=night?`<path stroke="none" fill="${light}" d="M73 4q0 6 5 6-5 1-5 7-1-6-6-7 5 0 6-6M10 26q0 5 4 5-4 1-4 6-1-5-5-6 4 0 5-5"/>`:'';
@@ -248,7 +249,7 @@ function emblem(){
       <path d="M27 6v43M32 16h17m-17 8h13m-13 8h7m-7 8h8M17 14h6m-6 10h6m-6 10h6m-6 10h6"/>
       <g class="pen"><path d="M44 41l2-10 16-16q3-3 7 2l-1 4-16 16Z" fill="${light}"/><path d="M46 31l6 6m6-18 6 6M44 41l3-4"/></g></g>`
   };
-  return `<svg class="emblem" data-scene="${tab}" viewBox="0 0 84 58" aria-hidden="true" stroke="${ink}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" fill="none">${motifs[tab]}</svg>`;
+  return `<svg class="emblem" data-scene="${scene}" viewBox="0 0 84 58" aria-hidden="true" stroke="${ink}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" fill="none">${motifs[scene]}</svg>`;
 }
 
 // A landscape print above the tear-off calendar pages.
@@ -416,14 +417,15 @@ function render(){
   document.querySelectorAll('[data-action="slot"],[data-action="job"]').forEach(b=>b.setAttribute('aria-pressed',b.classList.contains('selected')));
 }
 function hero(s){
-  const {count,r}=s,progress=r.base?s.delivered:count,limit=r.base?count:r.cap;
+  const packing=tab==='Kitchen';
+  const {count,r}=s,progress=r.base?(packing?s.packed:s.delivered):count,limit=r.base?count:r.cap;
   const cta=!count&&!r.base?btn('add','Add first order','wide dark'):!r.base?btn('lock','Start prep'+icon('arrow'),'wide dark'):
     s.pending.length?'':tab==='Dispatch'?btn('print','Print packing list'+icon('print'),'wide dark'):btn('tab',(tab==='Kitchen'?'Go to dispatch':'View kitchen')+icon('arrow'),'wide dark',tab==='Kitchen'?'Dispatch':'Kitchen');
   return `<section class="ticket"><div class="ticketbody">${art}
-    <div class="kicker">${r.base?'Delivered':'Planned boxes'}</div>
+    <div class="kicker">${r.base?(packing?'Boxes packed':'Delivered'):'Planned boxes'}</div>
     <div class="big">${progress}<span> / ${limit}</span></div>
     <div class="meter"><i style="width:${limit?100*progress/limit:0}%"></i></div>
-    <div class="capacity">${r.base?s.packed+' packed · '+(count-s.packed)+' to pack':count===limit?'At capacity':boxes(limit-count)+' available'}</div>
+    <div class="capacity">${r.base?(packing?boxes(count-s.packed)+' left to pack':(count-s.packed)+' to pack · '+(s.packed-s.delivered)+' awaiting delivery'):count===limit?'At capacity':boxes(limit-count)+' available'}</div>
     </div>${cta}</section>`;
 }
 const diffList=items=>items.map(x=>`<div class="between change"><span class="wraptext">${x.meal}${x.note?' · '+esc(x.note):''}</span><strong>${x.qty>0?'+' : ''}${x.qty}</strong></div>`).join('');
@@ -465,7 +467,7 @@ function drawRows(){
     <td data-unit="${p.qty===1?'box':'boxes'}">${p.qty}</td><td>${rupees(p.qty*p.price)}<small>${p.paid?'Paid':p.stage===2?'Delivered':p.stage?'Packed':''}</small></td>
     <td>${btn('edit',icon('edit'),'plain',p.id,'Edit '+p.name)}</td></tr>`).join('')+
     `</tbody></table><div class="between tally"><span>${rows.length} of ${s.rows.length} orders</span><b>${caption}</b></div>`:
-    `<div class="empty"><h2>${s.rows.length?'No matching orders':'Nothing scheduled yet'}</h2><p>${s.rows.length?'Try another view or clear your filters.':isManager()?'Add a single delivery or a repeating meal plan.':'The kitchen owner can add orders here.'}</p>${btn(s.rows.length?'clear':'add',s.rows.length?'Clear filters':'New order','primary')}</div>`;
+    `<div class="empty">${emblem("Activity")}<h2>${s.rows.length?'No matching orders':'Nothing scheduled yet'}</h2><p>${s.rows.length?'Try another view or clear your filters.':isManager()?'Add a single delivery or a repeating meal plan.':'The kitchen owner can add orders here.'}</p>${btn(s.rows.length?'clear':'add',s.rows.length?'Clear filters':'New order','primary')}</div>`;
 }
 const defaults=[[2,3,2],[90,80,110],[130,120,140],[160,170,180]];
 const items=['Rotis','Dry rice','Dal (cooked)','Sabzi (cooked)'];
@@ -501,7 +503,7 @@ function dispatch(s){
   const jobs={'All':p=>true,'To pack':p=>!p.stage,'To deliver':p=>p.stage===1,'To collect':p=>p.stage===2&&!p.paid};
   const visible=s.active.filter(jobs[job]);
   return `<section class="box"><div class="jobs">${Object.keys(jobs).map(k=>btn('job',k+` <span>${s.active.filter(jobs[k]).length}</span>`,job===k?'selected':'',k)).join('')}</div><div class="pad"><h2>Delivery routes</h2><p class="sub">${!s.r.base?'Start prep to unlock packing.':s.pending.length?'Confirm the changes before continuing.':'Mark each handoff, then record collection. Prices stay fixed for any meal swaps.'}</p></div>
-  ${!visible.length?'<div class="empty">No orders in this queue.</div>':routes(visible).map(route=>{
+  ${!visible.length?`<div class="empty">${emblem('Dispatch')}<h2>No orders in this queue</h2><p>${s.active.length?'Choose another queue to see the rest of this service.':'Add orders on the Board to plan deliveries.'}</p></div>`:routes(visible).map(route=>{
     const rows=visible.filter(p=>p.route===route);
     return `<div class="between route"><span>${esc(route)}</span><span>${boxes(rows.reduce((n,p)=>n+p.qty,0))}</span></div>`+rows.map(p=>`<div class="between packrow" data-order="${esc(p.id)}"><div class="wraptext"><b>${esc(p.name)}</b> · ${p.qty} × ${p.meal}<small>${esc(p.note)} ${rupees(p.qty*p.price)} · ${p.paid?'Collected':['To pack','Packed','Delivered'][p.stage]}</small></div><div class="actions">
     ${p.stage&&!p.paid?btn('backstage','Undo','small plain',p.id):''}
@@ -510,7 +512,7 @@ function dispatch(s){
 }
 function historyView(){
   const entries=db.events.filter(x=>x.key===key()).reverse();
-  return `<section class="box pad"><h2>Service log · ${entries.length}</h2>${entries.map(e=>`<div class="line"><div class="wraptext">${esc(e.text)}<small>${e.actor?'By '+esc(e.actor)+' · ':''}${new Date(e.at).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'})} IST</small></div></div>`).join('')||'<p class="space">No changes recorded for this service.</p>'}</section>`;
+  return `<section class="box pad log"><h2>Service log · ${entries.length}</h2>${entries.map(e=>`<div class="line"><div class="wraptext">${esc(e.text)}<small>${e.actor?'By '+esc(e.actor)+' · ':''}${new Date(e.at).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'})} IST</small></div></div>`).join('')||`<div class="empty">${emblem('Activity')}<h2>No entries yet</h2><p>Order changes, packing and payments will appear here.</p></div>`}</section>`;
 }
 function paper(s){
   return `<h1>DabbaBolo · ${slot}</h1><p>${day} · ${boxes(s.count)} · ${!shared&&mode==='demo'?'DEMO · ':''}${!s.r.base?'DRAFT':s.pending.length?'CHANGES PENDING':'PREP STARTED'} · Revision ${db.revision}</p>
@@ -603,9 +605,28 @@ dialog.onclose=()=>recognition?.abort();
 
 function inbox(value=''){
   const sample=slot==='Dinner'?'Asha Patil: skip\nKabir Shah: make it 5\nRohan Desai: kal nahi':'Asha Patil: skip\nDiya Jain: make it 4\nKabir Shah: kal nahi';
-  modal('Review messages',serviceTag()+`<p>Paste one change per line as <b>Name: request</b>. These apply to this service only. Remove date words after checking them. The matcher runs locally.</p>
-  <textarea name="lines" id="lines" aria-label="Messages" required maxlength="3000" placeholder="${esc(sample)}">${esc(value)}</textarea>
-  ${!shared&&mode==='demo'?btn('sample','Load sample','small blue'):''}<small>Examples: skip · send 3 boxes · जैन चाहिए · दोन नाही. Uncertain phrases stay out of the batch.</small>`,'Preview changes',v=>{
+  const service=`${slot} · ${stamp(day)}`;
+  modal('Review messages',`<div class="mailIntro">
+  <svg class="postbox" aria-hidden="true" viewBox="0 0 148 112" stroke="#223b35" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" fill="none">
+    <ellipse cx="76" cy="101" rx="57" ry="6" stroke="none" fill="currentColor" opacity=".12"/>
+    <path stroke="currentColor" d="M12 56h9m-6-10 8 4m-2-14 6 8M128 75l9-5m-9 12h12M32 13v10m-5-5h10M126 44v12m-6-6h12"/>
+    <path fill="${slot==='Dinner'?'#a394db':'#79bfa2'}" d="M32 55h82v31q0 15-41 15T32 86z"/>
+    <path d="M32 74q41 21 82 0M40 86l7 3"/>
+    <path fill="#ffba48" d="M26 51q0-15 47-15t47 15v9q0 14-47 14T26 60z"/>
+    <ellipse cx="73" cy="51" rx="47" ry="13" fill="#ffdf87"/>
+    <ellipse cx="73" cy="51" rx="34" ry="7" fill="#253931"/>
+    <g class="letter"><g transform="rotate(-12 69 32)">
+      <rect x="43" y="14" width="54" height="36" rx="4" fill="#fff9e5"/>
+      <path d="m45 16 25 20 25-20m-49 32 18-17m30 17L77 31"/>
+      <circle cx="70" cy="34" r="5" fill="#ed7857"/></g></g>
+    <rect x="67" y="68" width="13" height="22" rx="3" fill="#ffe79c"/><path d="M71 73h5v7h-5z"/>
+    <g class="reply"><path fill="#fffaf0" d="M104 4h29a10 10 0 0 1 10 10v9a10 10 0 0 1-10 10h-16l-10 8v-8h-3a10 10 0 0 1-10-10v-9a10 10 0 0 1 10-10Z"/>
+    <path stroke-width="4" d="M109 19h.1m9 0h.1m9 0h.1"/></g>
+  </svg><div><strong>${service}</strong><p>Paste one request per line. Use the name on the order and leave out dates.</p></div></div>
+  <div class="stationery"><div class="between"><label for="lines">Customer messages</label>${!shared&&mode==='demo'?btn('sample','Load sample','plain small'):''}</div>
+  <textarea name="lines" id="lines" required maxlength="3000" aria-describedby="mailHint" placeholder="${esc(sample.split('\n').slice(0,2).join('\n'))}">${esc(value)}</textarea>
+  <div class="between"><small id="mailHint">Name: request</small><small id="mailCount" aria-live="polite"></small></div></div>
+  <small class="mailNote">${icon('messages')} Only confirmed changes are saved for this service.</small>`,'Preview changes',v=>{
     const s=report(),lines=v.lines.split('\n').map(x=>x.trim()).filter(Boolean);
     if(!lines.length||lines.length>30)throw Error('Paste 1–30 lines.');
     const proposals=lines.map(line=>suggest(line,s.rows));
@@ -614,27 +635,53 @@ function inbox(value=''){
       if(a&&proposals.filter(x=>x.action?.id===a.id).length>1)return {reason:'Multiple changes for this customer. Resolve manually.'};
       return item;
     });
-    modal('Confirm changes',serviceTag()+`<p>Only selected suggestions will be applied. Skipped requests stay unchanged. Raw messages are not saved.</p>`+
-      picks.map((x,i)=>{
+    const ready=picks.filter(x=>x.action).length;
+    modal('Confirm changes',`<div class="mailSummary between"><b>${service}</b>${btn('revise','Edit messages','small plain')}</div>
+      <div class="mailStats">${ready} ready to select · ${lines.length-ready} to review</div>
+      <div class="letters">`+picks.map((x,i)=>{
         const a=x.action,p=s.rows.find(t=>t.id===a?.id);
-        return `<div class="gap wraptext"><small>${esc(lines[i])}</small>${!a?`<span class="danger">${esc(x.reason)}</span>`:`<label class="check"><input name="choice" type="checkbox" value="${i}">${esc(p.name)} · ${p.qty} ${p.meal} → ${a.qty?a.qty+' '+a.meal:'Skip'}</label>`}</div>`;
-      }).join('')+`<div class="notice info" id="impact"></div>${btn('revise','Edit messages','small')}`,'Apply selected changes',(_,f)=>{
+        const split=lines[i].indexOf(':'),name=split>0?lines[i].slice(0,split).trim():'',msg=name?lines[i].slice(split+1).trim():lines[i];
+        const initials=name.split(/\s+/).slice(0,2).map(n=>Array.from(n)[0]).join('').toUpperCase();
+        const tag=a?'label':'div';
+        return `<${tag} class="request ${a?'':'held'}"><span class="portrait" aria-hidden="true">${esc(initials||'?')}</span>
+          <span><b>${esc(name||'Unknown sender')}</b><small>${esc(msg)}</small>
+          <span class="result">${a?`${p.qty} ${esc(p.meal)} → ${a.qty?a.qty+' '+esc(a.meal):'Skip'}`:`<b>Check first</b> · ${esc(x.reason)}`}</span></span>
+          ${a?`<input name="choice" type="checkbox" value="${i}">`:''}</${tag}>`;
+      }).join('')+`</div><div id="impact" aria-live="polite"></div>`,'Apply selected changes',(_,f)=>{
         const actions=selected(f);
         if(!actions.length)throw Error('Select a suggestion or edit your messages.');
         return write(actions);
       });
     const selected=f=>f.getAll('choice').map(i=>picks[i].action).sort((a,b)=>a.qty-s.rows.find(x=>x.id===a.id).qty-(b.qty-s.rows.find(x=>x.id===b.id).qty));
+    const applyButton=dialog.querySelector('[type=submit]');
+    dialog.querySelectorAll('.request').forEach((el,i)=>animate(el,[{opacity:.3,transform:'translateY(9px)'},{opacity:1,transform:'none'}],250,Math.min(i,5)*45));
     const recalc=()=>{
+      applyButton.disabled=true;
       try{
         const actions=selected(new FormData($('form')));
         const end=actions.reduce((d,a)=>apply(d,key(),a),db),now=summary(end,key());
+        applyButton.disabled=!actions.length;
         $('impact').innerHTML=`<b>${actions.length} selected · ${s.count} → ${now.count} boxes</b>${diffList(delta(s.current,now.current))}<span>${rupees(s.value)} → ${rupees(now.value)}</span>`;
       }catch(error){$('impact').textContent=error.message}
     };
     $('form').onchange=recalc;recalc();
     dialog.querySelector('[data-action=revise]').onclick=()=>inbox(v.lines);
   });
-  dialog.querySelector('[data-action=sample]')?.addEventListener('click',()=>{$('lines').value=sample});
+  const lines=$('lines'),sampleBtn=dialog.querySelector('[data-action=sample]');
+  function count(){
+    const n=lines.value.split('\n').filter(x=>x.trim()).length;
+    $('mailCount').textContent=`${n} / 30 lines`;
+    if(sampleBtn)sampleBtn.hidden=!!lines.value.trim();
+    lines.setCustomValidity(n>30?'Use up to 30 lines.':'');
+  }
+  lines.oninput=count;
+  count();
+  sampleBtn?.addEventListener('click',()=>{
+    lines.value=sample;
+    count();
+    lines.focus();
+    animate(dialog.querySelector('.letter'),[{transform:'translateY(-9px)'},{transform:'translateY(9px)'},{transform:'none'}],460);
+  });
 }
 function portions(s){
   const locked=!!s.r.base;
@@ -743,7 +790,16 @@ async function routeAction(a,id){
       if(mode!=='demo')return;
       localStorage.removeItem(getKey());load();dialog.close();tab='Board';slot='Lunch';move(indiaToday());
     });
-    case 'guide':return modal('From order to delivery',`<p>1. Choose a date and service. Add a single order or a weekly schedule. Each service starts with capacity for 32 boxes. Edit capacity as needed.</p><p>2. Set portions in Kitchen. Start prep to save the first count. Review messages against this service and confirm each suggested change.</p><p>3. Adjust batches, check notes and acknowledge the difference. Pack by area, mark delivery and record full payment on Dispatch.</p><p>4. Review Activity and download a backup from the workspace menu. Local workspaces stay on this device. Sign in for a separate team kitchen. Use one editing tab. Notes require human review for dietary needs.</p>`);
+    case 'replay':dialog.close();return showIntro(true);
+    case 'guide':return modal('From order to delivery',[
+      ['Board','Choose a date and service. Add single or repeating orders, then check pasted requests in Review messages.'],
+      ['Kitchen','Set portions before starting prep. Review dietary notes and acknowledge any later changes to the batch.'],
+      ['Dispatch','Pack by area, confirm delivery and record the payment when you collect it.'],
+      ['Activity','Check the service log. For local kitchens, export a backup from the workspace menu.']
+    ].map(([scene,description])=>`<div class="guideStep">${emblem(scene)}<div><b>${scene}</b><p>${description}</p></div></div>`).join('')+
+      '<small>Local orders stay on this device. Sign in for a separate team kitchen. Use one editing tab.</small>'+
+      (root.dataset.motion==='on'?btn('replay','Replay intro','primary'):''));
+
   }
 }
 dialog.addEventListener('cancel',()=>{if(connection&&!shared)leave()});
@@ -763,3 +819,4 @@ window.addEventListener('storage',e=>{
   }
 });
 render();
+showIntro();

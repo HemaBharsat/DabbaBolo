@@ -59,6 +59,7 @@ with sync_playwright() as pw:
             page.get_by_role('button',name=label,exact=True).last.click()
         def fill(name,value):
             page.locator('input[name='+name+']').fill(value)
+        page.get_by_role('button',name='Skip intro').click()
         hit('Sign in')
         hit('Forgot password?')
         fill('email','test@example.invalid')
