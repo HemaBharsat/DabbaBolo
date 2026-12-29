@@ -1,7 +1,29 @@
-# DabbaBolo
-**Your voice. Your business.** A working voice-first order book for home tiffin cooks in India.
+# DabbaBolo • A multilingual order book for home kitchens
 
-Theme: **Livelihoods and small business**.
+A cook takes an order by voice, corrects the quantity and checks tomorrow’s lunch count. DabbaBolo turns each transcript into a **reviewable draft** before it changes the order book.
+
+## Try a complete order
+
+Run `npm start` with Node.js 22 or later. Open [localhost:3000](http://localhost:3000) and enter each line separately using **Review command**. Typing works without a microphone.
+
+| Command | What to check |
+|---|---|
+| Tomorrow Rahul la don veg dabbe, pratyeki 90 rupaye | Rahul · 2 veg lunches · ₹90 each · tomorrow |
+| Make that three tiffins | Only the quantity changes. The order now totals ₹270. |
+| Confirm | The reviewed draft becomes a saved order. |
+| How many tiffins for tomorrow? | The cooking plan includes the three tiffins. |
+
+## Why the review step matters
+
+The browser or desktop tool handles speech recognition. A [deterministic parser](dist/parser.js) extracts order details from a limited vocabulary. A cook can check individual fields before saving, and a name shared by two unpaid orders requires a choice before payment confirmation.
+
+**A small word can change a delivery.** In Hindi, कल can mean yesterday or tomorrow. A standalone कल produces a warning. The same characters inside कल्याणी are part of a name. The [boundary tests](tests/review.test.mjs) check both the selected day and the warning shown to the cook, including a December-to-January rollover.
+
+```sh
+node --test tests/parser.test.mjs tests/review.test.mjs
+```
+
+These 30 automated cases exercise transcript parsing and order logic. Microphone quality and real-world recognition accuracy require separate testing.
 
 ## Start in one command
 Install Docker Desktop / Docker Engine with Compose and ensure the engine is running.
@@ -77,7 +99,7 @@ Export a backup before clearing browser data. Do not enter sensitive customer in
 ```sh
 npm test
 ```
-Tests use only Node's built-in test runner. See tests/parser.test.mjs.
+Tests use only Node's built-in test runner. See tests/parser.test.mjs and tests/review.test.mjs.
 The HTTP health endpoint is /health.
 See docs/TESTING.md for manual microphone and Docker checks.
 
