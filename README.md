@@ -2,9 +2,13 @@
 
 **Lunch still says 24 boxes. The cook needs six more Jain rotis.**
 
-DabbaBolo is a single-device kitchen board for a home tiffin business. Schedule regulars, review pasted changes, compare prep batches and follow each order through packing, delivery and collection.
+DabbaBolo is a kitchen board with local and optional team workspaces for a home tiffin business. Schedule regulars, review pasted changes, compare prep batches and follow each order through packing, delivery and collection.
 
 ![DabbaBolo lunch service with 12 orders, 24 planned boxes and eight spaces left](docs/kitchen.png)
+
+## Team access
+
+Choose **Sign in** to use an independent cloud workspace with verified accounts, role-based updates and live synchronization. Requires [Firebase Spark configuration](docs/TEAM.md). The local demo works without registration or Firebase.
 
 ## Try the late swap
 
@@ -41,4 +45,4 @@ Run `node scripts/standalone.mjs` for a portable `DabbaBolo.html` demo. Open it 
 
 The [original order book](dist/classic.html) is under the workspace menu when served. Its [original guide](docs/CLASSIC.md) applies at `/classic.html`. Copy eligible unpaid Veg or Jain orders individually on the same origin. Check details before saving. The two books do not sync. Optional speech recognition depends on the browser and may send audio to its provider.
 
-This is a single-operator prototype. Collection records a full payment manually. Shared accounts, payment processing, automatic cutoff enforcement, stock tracking and allergy verification are outside this version.
+The local kitchen supports a single operator. Collection records a full payment manually. Payment processing, automatic cutoff enforcement, stock tracking and allergy verification are outside this version.
