@@ -1,105 +1,44 @@
 # DabbaBolo
-**Your voice. Your business.** A working voice-first order book for home tiffin cooks in India.
 
-Theme: **Livelihoods and small business**.
+**Lunch still says 24 boxes. The cook needs six more Jain rotis.**
 
-## Start in one command
-Install Docker Desktop / Docker Engine with Compose and ensure the engine is running.
+DabbaBolo is a single-device kitchen board for a home tiffin business. Schedule regulars, review pasted changes, compare prep batches and follow each order through packing, delivery and collection.
 
-```sh
-docker compose up --build
-```
+![DabbaBolo lunch service with 12 orders, 24 planned boxes and eight spaces left](docs/kitchen.png)
 
-Open **http://localhost:3000**. No API keys, accounts, databases or npm installation are needed.
-The first image build downloads the official Node 22 Alpine image. After that, the application has no runtime server dependencies.
+## Try the late swap
 
-Without Docker, with Node.js 22 or newer:
-```sh
-npm start
-```
+Use Node 22+ and run `npm start`. Open [localhost:3000](http://localhost:3000) in a fresh browser profile. No packages, account or API key required. Docker users can run `docker compose up --build`.
 
-## Wispr Flow desktop workflow (default)
-1. Install and open [Wispr Flow](https://wisprflow.ai/) on your computer and complete its setup.
-2. Keep **Wispr Flow desktop** selected in DabbaBolo.
-3. Click **Prepare dictation**. This focuses the command field and selects any previous command.
-4. Use your configured Wispr Flow shortcut and dictate an order.
-5. When Flow inserts the text, click **Review command** or press Enter.
-6. Review the extracted details. To correct quantity, prepare the field again, dictate **Make that three tiffins**, and review.
-7. Prepare the field again, dictate **Confirm**, and review, or use **Confirm & save order**.
-8. Payment confirmation dialogs have their own dictation field and Review command button.
+1. Start in **Demo kitchen** on Lunch. Choose **Start prep** and confirm. The kitchen now has a record of its first 24 boxes.
+2. Go to **Board → Review messages → Load sample → Preview changes**. Asha skips two Homestyle boxes. Diya changes her Jain order from two to four. Kabir’s “kal nahi” needs clarification.
+3. Check both supported requests and apply. The count stays at **24**. The value moves from **₹2,570 to ₹2,600**. Dispatch waits for the kitchen.
+4. Open **Kitchen → Review adjustments**. Compare the two batches below, check the onion instruction and confirm. Then use **Dispatch** to pack, deliver and record collection. Check **Activity** and tomorrow’s schedule.
 
-This is compatibility with the separately installed Flow desktop application, not an embedded Wispr API/SDK. DabbaBolo cannot start Flow, detect its installation, verify that text came from Flow, or bypass its account/plan requirements. Inserting text alone never executes a command. Flow dictation on the actual demo device still requires manual verification.
+| Example portions | Rotis | Dry rice | Cooked dal | Cooked sabzi |
+| --- | ---: | ---: | ---: | ---: |
+| Set aside 2 Homestyle | 4 | 180 g | 260 g | 320 g |
+| Add 2 Jain | 6 | 160 g | 240 g | 340 g |
 
-## Browser microphone workflow (fallback)
-Select **Browser microphone** first. This uses browser recognition, not Wispr Flow.
+These are illustrative portions. Configure them per service before prep. The operator reviews dietary instructions and decides whether a change can be accepted. A meal change retains the agreed per-box price.
 
-1. Choose English/Hinglish, Marathi or Hindi and tap the microphone.
-2. Speak an order: **“Tomorrow Rahul la don veg dabbe, pratyeki 90 rupaye. Ek bina kandyacha.”**
-3. Check the draft card. Missing fields must be filled before saving.
-4. Say **“Don nahi teen dabbe”** or **“Make that three tiffins”** to correct quantity.
-5. Say **“Confirm”** to save.
-6. Say **“How many tiffins for tomorrow?”** to view the cooking plan.
-7. Say **“Mark Rahul’s payment as received.”** Review and confirm the payment dialog.
-   Where several unpaid orders share the same name, choose the exact order on screen.
+## Inside the implementation
 
-Other sample: **“उद्या स्नेहाला तीन व्हेज डबे प्रत्येकी ८० रुपये”**.
-English sample: **“Tomorrow give Rahul two veg tiffins at 90 rupees.”**
+- [Service rules](dist/service.js) expand weekly plans for a date and meal slot. Exceptions affect one service. Every occurrence is checked for capacity when creating a plan.
+- [Message review](dist/suggest.js) ranks short phrases locally by character trigram similarity, then checks the exact customer and allowed wording. A suggestion needs explicit selection. No WhatsApp access or external model.
+- [Kitchen board](dist/kitchen.js) compares the current meal and note groups with both the original and most recently acknowledged batches. The same rules govern manual changes and replay of backups.
+- [Product research](docs/PRODUCT.md) explains the choice of workflow, competing approaches, unresolved risks and a field test.
 
-## What works
-- Real microphone capture through browser SpeechRecognition, when supported.
-- English speech readback through browser SpeechSynthesis.
-- Constrained English, Marathi, Hindi and Hinglish phrase parsing.
-- Review before saving; spoken quantity correction; required-field validation.
-- Order editing/deletion with confirmation where destructive.
-- Date-based cooking quantities, dietary notes and payment tracking.
-- Exact-name payment matching; multiple matches require order selection.
-- Browser persistence, JSON backup/export and validated restore.
-- Responsive desktop/mobile UI; keyboard-accessible forms and dialogs.
-- Labelled demo data and typed commands when voice is unavailable.
+## Verify
 
-## Honest prototype boundaries
-In Wispr mode, the separate Flow app inserts dictated text into the focused field. In browser mode, transcription is performed by the browser's speech provider. Neither is a bundled AI model.
-The parser is deterministic phrase matching, not an LLM and not unrestricted natural-language understanding.
-Voice recognition may require internet and may send audio to the browser vendor. DabbaBolo itself does not record or retain audio.
-Speech recognition availability varies by browser, OS and language. Test on the actual demo device first, ideally a recent Chrome browser.
-Microphone access requires localhost or HTTPS and user permission.
-The main screen and typed/sample flows work without any secret keys. Missing speech support is explicitly shown.
-Correction supports quantity only; other fields remain editable on screen.
-Supported spoken dates: today, tomorrow, aaj, udya and kal. “Kal” is interpreted as tomorrow with an ambiguity warning.
-Lunch and Veg are defaults; users must review them. Price and quantity use positive whole numbers.
-Instructions outside the recognized patterns may be missed, so compare all fields with the visible transcript.
-This is not an allergy-safety system.
-No WhatsApp integration, payments gateway, authentication, multi-user database or cloud sync is implemented.
-Records belong to one browser profile and origin. Changing URL/browser or clearing site data does not migrate them.
-Export a backup before clearing browser data. Do not enter sensitive customer information on a shared computer.
+Run `npm test` for the Node suite. For the optional UI checks, install Google Chrome and run `python -m pip install playwright` followed by `python tests/browser_smoke.py`. The test serves local assets through Playwright interception and checks desktop and phone layouts, the swap, dispatch, reload, backup replay, date exceptions and the classic page. The Node suite exercises the HTTP handler separately.
 
-## Test
-```sh
-npm test
-```
-Tests use only Node's built-in test runner. See tests/parser.test.mjs.
-The HTTP health endpoint is /health.
-See docs/TESTING.md for manual microphone and Docker checks.
+Run `node scripts/standalone.mjs` for a portable `DabbaBolo.html` demo. Open it in Chrome. Use the served app for persistent work and access to the classic page.
 
-## Files
-- dist/index.html — application UI
-- dist/style.css — responsive styling and CSS tiffin illustration
-- dist/parser.js — command parsing, validation, dates and totals
-- dist/app.js — speech, review, storage, views, backup and interaction logic
-- server.mjs — dependency-free HTTP server
-- Dockerfile and docker-compose.yml — one-command startup
-- docs/DEMO.md — under-three-minute recording script
-- docs/PITCH.md — pitch text to develop into the required PDF
+## Data and boundaries
 
-## Dependencies and resilience
-| Dependency | Purpose | If unavailable |
-| --- | --- | --- |
-| Wispr Flow desktop | External dictation into focused text fields; separate installation, account and plan | Select browser microphone or type; no embedded API dependency |
-| Browser SpeechRecognition | Speech to text | Explain the limitation; offer typed commands and labelled samples |
-| Browser SpeechSynthesis | Readback | Visual review remains available |
-| Browser localStorage | Order persistence | Stop writes on failure; allow backup/restore |
-| Google Fonts | Optional typography | System font fallback |
-| Node.js 22 / Docker | Serve files locally | Run directly with Node, or host dist on HTTPS |
+**My kitchen** starts empty. Records live in this browser profile at this origin. Use one editing tab. Anyone with access to that profile or a downloaded JSON backup can read the records. Export from the workspace menu before clearing storage. Restore replaces the selected workspace after validation and confirmation. Restore limits are 12 MB and 20,000 events. Browser quotas may be smaller.
 
-No paid API or AI service is configured inside DabbaBolo. Wispr Flow's separate account, pricing and usage limits still apply. No API secret is embedded.
-A later version could add a replaceable speech-provider adapter and a server-side model, but those are not claimed here.
+The [original order book](dist/classic.html) is under the workspace menu when served. Its [original guide](docs/CLASSIC.md) applies at `/classic.html`. Copy eligible unpaid Veg or Jain orders individually on the same origin. Check details before saving. The two books do not sync. Optional speech recognition depends on the browser and may send audio to its provider.
+
+This is a single-operator prototype. Collection records a full payment manually. Shared accounts, payment processing, automatic cutoff enforcement, stock tracking and allergy verification are outside this version.

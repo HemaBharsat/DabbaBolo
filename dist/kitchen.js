@@ -1,0 +1,350 @@
+import {initial,apply,summary,weekday,dayAfterN,meals,delta,validDay} from './service.js';
+import {suggest} from './suggest.js';
+import {indiaToday,parseCommand,validateOrder} from './parser.js';
+
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
+const rupees=n=>'₹'+n.toLocaleString('en-IN');
+const uid=()=>crypto.randomUUID();
+const paths={
+ Board:'M3 3h7v8H3zM14 3h7v5h-7zM3 15h7v6H3zM14 12h7v9h-7z',
+ Kitchen:'M3 10h18v4a8 7 0 0 1-8 7h-2a8 7 0 0 1-8-7zM7 6l1-3m4 3 1-3m4 3 1-3',
+ Dispatch:'M2 6h12v11H2zM14 10h5l3 4v3h-8M8 18a2 2 0 1 1-4 0 2 2 0 0 1 4 0m12 0a2 2 0 1 1-4 0 2 2 0 0 1 4 0',
+ Activity:'M3 11a9 9 0 1 1 2 7M3 4v7h6M12 7v6l4 2',
+ messages:'M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9l-6 4V6a2 2 0 0 1 1-2M7 9h10M7 13h6',
+ add:'M12 4v16M4 12h16',edit:'M4 16 16 4l4 4L8 20H4zM14 6l4 4',back:'M15 5l-7 7 7 7',next:'M9 5l7 7-7 7',down:'M6 9l6 6 6-6',sun:'M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0',moon:'M20 15A9 9 0 1 1 9 3a9 9 0 0 0 11 12Z',
+ print:'M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6z',close:'M6 6l12 12M6 18 18 6',check:'M4 12l5 5L20 6',arrow:'M4 12h16m-7-7 7 7-7 7',mic:'M9 6a3 3 0 1 1 6 0v6a3 3 0 1 1-6 0zM5 11a7 7 0 0 0 14 0m-7 7v4'
+};
+const icon=n=>`<svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="${paths[n]}"/></svg>`;
+const art=`<svg class="art" aria-hidden="true" viewBox="0 0 190 184"><defs>
+<linearGradient id="steel"><stop stop-color="#93abed"/><stop offset=".24" stop-color="#f7fbff"/><stop offset=".5" stop-color="#c3d6ff"/><stop offset=".76" stop-color="#7d98e2"/><stop offset="1" stop-color="#c7deff"/></linearGradient>
+<linearGradient id="cap"><stop stop-color="#f8ffbb"/><stop offset="1" stop-color="#bde859"/></linearGradient></defs>
+<path d="M20 55q4 15 12 16-12 2-12 15-2-14-12-15 11-1 12-16M156 13q1 10 9 11-9 1-9 11-2-10-10-11 9-2 10-11" fill="#e7ff9f"/>
+<g transform="translate(6 -3) rotate(10 96 96)" stroke="#142f99" stroke-width="2.5"><ellipse cx="102" cy="157" rx="55" ry="11" fill="#1836b1" opacity=".5" stroke="none"/>
+${[116,87,58].map((y,i)=>`<g transform="translate(0 ${y})"><path d="M41 0v21c0 26 108 26 108 0V0" fill="url(#steel)"/><ellipse cx="95" cy="0" rx="54" ry="17" fill="${i===2?'url(#cap)':'#7396ec'}"/><path d="M47 18q4 8 24 11" stroke="white" fill="none" opacity=".8"/></g>`).join('')}
+<ellipse cx="95" cy="55" rx="43" ry="12" fill="url(#cap)"/><path d="M71 54V35q0-11 11-11h26q11 0 11 11v19h-8V36q0-4-5-4H84q-5 0-5 4v18Z" fill="url(#steel)"/>
+<path d="M116 74v82l10-3V72Z" fill="#c8e86a"/><rect x="113" y="97" width="16" height="23" rx="4" fill="#ebff94"/><path d="M118 105h6M118 110h6"/></g></svg>`;
+const btn=(a,label,cls='',id='',title='')=>`<button type="button" data-action="${a}" data-id="${esc(id)}" class="${cls}" ${title?'aria-label="'+esc(title)+'" title="'+esc(title)+'"':''}>${label}</button>`;
+const opt=(values,selected)=>values.map(v=>`<option ${v===selected?'selected':''}>${esc(v)}</option>`).join('');
+const field=(name,label,value='',attr='')=>`<label>${label}<input name="${name}" value="${esc(value)}" ${attr}></label>`;
+const select=(name,label,values,value)=>`<label>${label}<select name="${name}">${opt(values,value)}</select></label>`;
+const dialog=$('dialog');
+const nice=d=>new Date(d+'T12:00:00Z').toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'});
+const days=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const prefix='dabbabolo.service.2.';
+let mode='demo',day=indiaToday(),slot='Lunch',tab='Board',query='',area='All routes',db,unavailable=false,toastTimer;
+const key=()=>day+'/'+slot;
+const report=()=>summary(db,key());
+const getKey=()=>prefix+mode;
+const notify=message=>{clearTimeout(toastTimer);$('toast').textContent=message;toastTimer=setTimeout(()=>$('toast').textContent='',4000)};
+function load(){
+  try{
+    const saved=localStorage.getItem(getKey());
+    db=saved?JSON.parse(saved):initial(indiaToday(),mode==='demo');
+    if(db.version!==2||!db.plans||!db.runs)throw Error();
+    if(!saved)localStorage.setItem(getKey(),JSON.stringify(db));
+    unavailable=false;
+  }catch{unavailable=true;db=initial(indiaToday(),true)}
+}
+try{if(localStorage.getItem(prefix+'mode')==='live'||(!localStorage.getItem(prefix+'mode')&&localStorage.getItem('dabbabolo.orders.v1')))mode='live'}catch{}
+load();
+function render(){
+  const s=report();
+  $('workspace').innerHTML=(unavailable?'Read only':mode==='demo'?'Demo kitchen':'My kitchen')+icon('down');
+  $('workspace').dataset.action='workspace';
+  $('nav').innerHTML=['Board','Kitchen','Dispatch','Activity'].map(t=>btn('tab',icon(t)+t,tab===t?'selected':'',t)).join('');
+  const heading=tab==='Board'?slot+' service':tab==='Kitchen'?'Kitchen prep':tab==='Dispatch'?'Pack & deliver':'Service history';
+  $('main').innerHTML=`${unavailable?'<div role="alert" class="notice">Storage unavailable. Read-only samples shown. Existing records have not been overwritten.</div>':''}
+    <div class="between title"><div><h1>${heading}</h1><p>${nice(day)} · ${s.active.length} orders · ${s.count} boxes</p></div>
+    <div class="row">${tab==='Board'?btn('inbox',icon('messages')+'Review messages')+btn('add',icon('add')+'New order','primary'):btn('print',icon('print')+'Print sheet')+btn('tab','Back to board','primary','Board')}</div></div>
+    <div class="between tools"><div class="row"><div class="dates">${btn('prev',icon('back'),'','','Previous day')}<input id="date" aria-label="Service date" type="date" value="${day}" min="2000-01-01" max="2099-12-31">${btn('next',icon('next'),'','','Next day')}</div>${btn('today','Today',day===indiaToday()?'blue':'')}</div>
+    <div class="group">${['Lunch','Dinner'].map((t,i)=>btn('slot',icon(i?'moon':'sun')+t,t===slot?'selected':'',t)).join('')}</div></div>
+    <div class="layout"><div class="stack">${tab==='Board'?board(s):tab==='Kitchen'?kitchen(s):tab==='Dispatch'?dispatch(s):historyView()}</div>
+    <aside class="stack sidebar">${hero(s)}${s.pending.length?changeBox(s):''}${mixView(s)}
+    <div class="box pad gap"><h3>${mode==='demo'?'Exploring the demo?':'Your workspace'}</h3><p class="sub">${mode==='demo'?'Try a late swap. Start prep, then open Review messages and load the sample. Your own kitchen stays separate.':'Orders are saved on this device. Export your records before clearing browser storage.'}</p>
+    ${btn('workspace',mode==='demo'?'Open my kitchen':'Workspace & backup','wide')}</div></aside></div>
+    <div class="between foot"><span>India Standard Time · Saved in this browser</span>${btn('guide','How it works','plain small')}</div><div class="print">${paper(s)}</div>`;
+  if(tab==='Board'){drawRows();$('search').oninput=e=>{query=e.target.value;drawRows()};$('routes').onchange=e=>{area=e.target.value;drawRows()}}
+  $('date').onchange=e=>{if(e.target.value&&e.target.validity.valid)move(e.target.value)};
+}
+function hero(s){
+  const {count,r,packed,delivered}=s;
+  const label=!count&&!r.base?'Add an order':!r.base?'Start prep':s.pending.length?'Review prep changes':tab==='Dispatch'?'Print packing list':tab==='Kitchen'?'Go to dispatch':'View kitchen';
+  const action=!count&&!r.base?'add':!r.base?'lock':s.pending.length?'review':tab==='Dispatch'?'print':'tab';
+  return `<section class="hero">${art}<div class="over">${r.base?'Prep started':'Planned boxes'}</div><div class="num">${count}<span> / ${r.cap}</span></div>
+  <small>${r.cap-count} spaces left</small><div class="meter"><i style="width:${100*count/r.cap}%"></i></div>
+  <div class="between"><div><small>Order value</small><b>${rupees(s.value)}</b></div><div class="split"></div><div><small>To collect</small><b>${rupees(s.due)}</b></div></div>
+  ${btn(action,label+icon('arrow'),'wide lime',tab==='Kitchen'?'Dispatch':'Kitchen')}</section>`;
+}
+const diffList=items=>items.map(x=>`<div class="between"><span class="wraptext">${x.meal}${x.note?' · '+esc(x.note):''}</span><strong>${x.qty>0?'+' : ''}${x.qty}</strong></div>`).join('');
+const changeBox=s=>`<div class="notice urgent"><h3>Prep changed</h3>${diffList(s.pending)}${btn('review','Review adjustments','wide')}</div>`;
+const mixView=s=>`<section class="box pad"><div class="between"><h2>Meal mix</h2>${btn('cap','Capacity','small')}</div>${meals.map((m,i)=>`<div class="line"><span class="row"><span class="pill m${i}"><i class="dot"></i>${m}</span></span><b>${s.mix[i]}</b></div>`).join('')}<div class="line"><span>With instructions</span><b>${s.active.filter(x=>x.note).length} orders</b></div></section>`;
+const metrics=s=>`<div class="metrics">${[['Scheduled',s.count],['Packed',s.packed],['Delivered',s.delivered]].map(([n,v])=>`<div><small>${n}</small><strong>${v}</strong></div>`).join('')}</div>`;
+const person=p=>`<div class="person"><span class="avatar a${p.name.codePointAt(0)%4}">${esc(p.name.split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase())}</span><div><b>${esc(p.name)}</b><small>${esc(p.route)}${p.changed?' · Edited':p.start!==p.end?' · Repeat':''}</small></div></div>`;
+const food=p=>`<span class="pill m${meals.indexOf(p.meal)}">${p.meal}</span>`;
+const routes=rows=>[...new Set(rows.map(p=>p.route))].sort();
+function board(s){
+  const opts=['All routes',...routes(s.rows)];
+  if(!opts.includes(area))area=opts[0];
+  return `<section class="box">${metrics(s)}<div class="filters"><h2>Orders <span id="found" class="pill"></span></h2><div class="row"><input type="search" placeholder="Search orders" aria-label="Search orders" id="search" value="${esc(query)}"><select id="routes" aria-label="Delivery route">${opt(opts,area)}</select></div></div><div id="list"></div></section>`;
+}
+function drawRows(){
+  const s=report(),rows=s.rows.filter(p=>(area==='All routes'||p.route===area)&&[p.name,p.note,p.meal,p.route].join(' ').toLowerCase().includes(query.trim().toLowerCase()));
+  $('found').textContent=rows.length;
+  $('list').innerHTML=rows.length?`<div class="listrow hdr"><span>Customer</span><span>Meal</span><span>Qty</span><span>Amount</span><span></span></div>`+
+  rows.map(p=>`<div class="listrow ${!p.qty?'off':''}">${person(p)}<div class="food">${p.qty?food(p):'<span class="pill">Skipped</span>'}${p.note?'<small class="wraptext">'+esc(p.note)+'</small>':''}</div><span class="qty">${p.qty}</span><div class="price">${rupees(p.qty*p.price)}<small>${p.paid?'Paid':p.stage===2?'Delivered':p.stage?'Packed':''}</small></div><div class="right">${btn('edit',icon('edit'),'small plain',p.id,'Edit '+p.name)}</div></div>`).join(''):
+  `<div class="empty"><h2>${s.rows.length?'No matching orders':'Nothing scheduled yet'}</h2><p>${s.rows.length?'Try a different name or route.':'Add a single delivery or a repeating meal plan.'}</p>${btn(s.rows.length?'clear':'add',s.rows.length?'Clear filters':'New order','primary')}</div>`;
+}
+
+const defaults=[[2,3,2],[90,80,110],[130,120,140],[160,170,180]];
+const items=['Rotis','Dry rice','Dal (cooked)','Sabzi (cooked)'];
+function quantities(mix,recipe){
+  return recipe.map((v,i)=>{
+    const total=v.reduce((a,n,j)=>a+n*mix[j],0);
+    return [items[i],i===0?total+' pcs':total>=1000?+(total/1000).toFixed(3)+' kg':total+' g'];
+  });
+}
+const ingredientList=s=>quantities(s.mix,s.r.recipe||defaults).map(([n,v])=>`<div class="line"><span>${n}</span><b>${v}</b></div>`).join('');
+function adjustments(s){
+  const recipe=s.r.recipe||defaults;
+  return s.pending.map(p=>{
+    const sign=p.qty>0?'Add':'Set aside';
+    const mix=meals.map(m=>m===p.meal?Math.abs(p.qty):0);
+    return `<section class="gap"><b>${sign} ${Math.abs(p.qty)} × ${p.meal}</b>
+      ${p.note?`<p class="wraptext">${esc(p.note)}</p>`:''}
+      ${quantities(mix,recipe).map(([n,v])=>`<div class="line"><span>${n}</span><b>${v}</b></div>`).join('')}</section>`;
+  }).join('');
+}
+function kitchen(s){
+  const notes=s.active.filter(x=>x.note);
+  return `<section class="box pad"><div class="between"><h2>Batch quantities</h2>${btn('recipe','Edit portions','small')}</div>
+  <p class="sub">${s.r.recipe?'Custom':'Example'} portions × current boxes. Check special instructions separately.</p>
+  ${ingredientList(s)}</section>
+  <section class="box pad"><h2>Special instructions · ${notes.length}</h2>${notes.map(p=>`<div class="line"><div class="wraptext"><b>${esc(p.note)}</b><small>${esc(p.name)} · ${esc(p.route)} · ${p.qty} boxes</small></div>${food(p)}</div>`).join('')||'<p class="sub">No notes for this service.</p>'}</section>
+  <div class="box pad gap"><h2>Changes since prep started</h2>${s.r.base?`<p>Initial count: ${s.r.base.reduce((n,x)=>n+x.qty,0)} · Current count: ${s.count}</p>${diffList(s.sinceLock)||'<p>Meal mix unchanged.</p>'}`:'<p>Start prep to record the kitchen’s first count. New instructions will appear as separate batches.</p>'}</div>`;
+}
+function dispatch(s){
+  return `<section class="box">${metrics(s)}<div class="pad"><h2>Delivery routes</h2><p class="sub">${!s.r.base?'Start prep to unlock packing.':s.pending.length?'Confirm the changes before continuing.':'Mark each handoff, then record collection. Prices stay fixed for any meal swaps.'}</p></div>
+  ${routes(s.active).map(route=>{
+    const rows=s.active.filter(p=>p.route===route);
+    return `<div class="between route"><span>${esc(route)}</span><span>${rows.reduce((n,p)=>n+p.qty,0)} boxes</span></div>`+rows.map(p=>`<div class="between packrow"><div class="wraptext"><b>${esc(p.name)}</b> · ${p.qty} × ${p.meal}<small>${esc(p.note)} ${rupees(p.qty*p.price)} · ${p.paid?'Collected':['To pack','Packed','Delivered'][p.stage]}</small></div><div class="actions">
+    ${p.stage&&!p.paid?btn('backstage','Undo','small plain',p.id):''}
+    ${p.stage===2?btn('pay',p.paid?'Reverse payment':'Collect '+rupees(p.qty*p.price),p.paid?'small':'small green',p.id):s.r.base&&!s.pending.length?btn('forward',p.stage?'Deliver':'Pack',p.stage?'small primary':'small blue',p.id):''}</div></div>`).join('');
+  }).join('')}</section>`;
+}
+function historyView(){
+  const entries=db.events.filter(x=>x.key===key()).reverse();
+  return `<section class="box pad"><h2>Activity · ${entries.length}</h2>${entries.map(e=>`<div class="line"><div class="wraptext">${esc(e.text)}<small>${new Date(e.at).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'})} IST</small></div></div>`).join('')||'<p class="space">No changes recorded for this service.</p>'}</section>`;
+}
+function paper(s){
+  return `<h1>DabbaBolo · ${slot}</h1><p>${day} · ${s.count} boxes · ${mode==='demo'?'DEMO · ':''}${!s.r.base?'DRAFT':s.pending.length?'CHANGES PENDING':'PREP STARTED'} · Revision ${db.revision}</p>
+  ${tab==='Activity'?historyView():`${tab==='Kitchen'?ingredientList(s)+diffList(s.pending):''}${routes(s.active).map(route=>`<h2 class="space">${esc(route)}</h2>${s.active.filter(p=>p.route===route).map(p=>`<section class="line"><div>${p.stage?'☑':'☐'} ${esc(p.name)} · ${p.qty} × ${p.meal}<small>${esc(p.note)}</small></div>${tab==='Kitchen'?'':p.paid?'Paid':rupees(p.qty*p.price)}</section>`).join('')}`).join('')}`}
+  <p class="space">${s.pending.length?'Review changes before packing.':''}</p>`;
+}
+function move(d){
+  if(d<'2000-01-01'||d>'2099-12-31')return;
+  day=d;query='';area='All routes';render();
+}
+function modal(title,html,label,fn){
+  dialog.innerHTML=`<div class="between modalhead"><h2 id="heading">${esc(title)}</h2>${btn('close',icon('close'),'small plain','','Close')}</div><form id="form">${html}<div class="err" id="error" role="alert"></div>${label?`<button class="primary" type="submit">${esc(label)}</button>`:''}</form>`;
+  $('form').onsubmit=async e=>{e.preventDefault();const data=new FormData(e.target);try{await fn?.(Object.fromEntries(data),data)}catch(err){fail(err)}};
+  if(!dialog.open)dialog.showModal();
+}
+const fail=err=>dialog.open?$('error').textContent=err.message:notify(err.message);
+async function write(actions,after){
+  if(unavailable)throw Error('Storage unavailable. Open in a browser with local storage.');
+  const keyAtClick=key(),old=db,ns=getKey();
+  const save=()=>{
+    if(ns!==getKey()||old!==db||JSON.stringify(old)!==localStorage.getItem(ns))throw Error('This workspace changed in another tab. Reload before saving.');
+    let next=old;
+    for(const a of actions)next=apply(next,keyAtClick,a);
+    localStorage.setItem(ns,JSON.stringify(next));
+    db=next;
+  };
+  if(navigator.locks)await navigator.locks.request(ns,save);else save();
+  dialog.close();if(after)after();render();notify(actions.length===1?db.events.at(-1).text:'Saved '+actions.length+' changes');
+}
+const commit=(a,fn)=>write([a],fn);
+const serviceTag=()=>`<p>${slot} · ${nice(day)} · ${day.slice(0,4)}</p>`;
+function add(draft={}){
+  modal('New order',serviceTag()+`<div class="row">${btn('voice',icon('mic')+'Dictate or type','small blue')}${btn('import','From order book','small')}</div>
+  ${draft.hint?'<div class="notice">'+esc(draft.hint)+'</div>':''}
+  ${field('name','Customer',draft.name,'required maxlength="60" autocomplete="off"')}
+  <div class="two">${field('route','Delivery area',draft.route,'required list="areas" maxlength="50"')}${select('meal','Meal',meals,draft.meal)}</div>
+  <datalist id="areas">${routes(db.plans).map(x=>`<option>${esc(x)}</option>`).join('')}</datalist>
+  <div class="two">${field('qty','Boxes',draft.qty??1,'type="number" required min="1" max="100"')}${field('price','₹ per box',draft.price??95,'type="number" required min="1" max="10000"')}</div>
+  ${field('note','Packing instructions',draft.note,'maxlength="140"')}
+  <label class="check"><input type="checkbox" id="repeat" name="repeat">Repeat every week</label>
+  <div id="schedule" class="gap" hidden><div class="days">${days.map((n,i)=>`<label><input type="checkbox" name="days" value="${i}" checked ${i===weekday(day)?'disabled':''}>${n}</label>`).join('')}</div>
+  ${field('end','Last delivery date',dayAfterN(day,27),'type="date" min="'+day+'" max="'+dayAfterN(day,365)+'"')}</div>`,'Save order',(v,f)=>{
+    const plan={id:draft.id||uid(),name:v.name.trim(),route:v.route.trim(),qty:+v.qty,price:+v.price,note:v.note.trim(),meal:v.meal,start:day,slot,
+      end:v.repeat?v.end:day,days:[weekday(day),...(v.repeat?f.getAll('days').map(Number):[])]};
+    return commit({type:'add',plan},()=>{query='';area='All routes'});
+  });
+  $('repeat').onchange=()=>$('schedule').hidden=!$('repeat').checked;
+}
+function edit(p){
+  const stoppable=p.end>day?btn('stop','End plan after this date','danger small',p.id):'';
+  const repeat=p.start!==p.end?`<small>Repeats ${p.days.map(i=>days[i]).join(', ')} through ${p.end}</small>`:'';
+  const info=serviceTag()+repeat;
+  if(p.stage)return modal(p.name,info+'<p>Undo delivery and packing on Dispatch before editing this order.</p>'+stoppable);
+  modal(p.name,info+`<p>This change applies only to this service. The agreed rate stays ${rupees(p.price)} per box.</p>
+  <div class="two">${field('qty','Boxes · 0 to skip',p.qty,'type="number" min="0" max="100" required')}${select('meal','Meal',meals,p.meal)}</div>
+  ${field('note','Packing instructions',p.note,'maxlength="140"')}
+  ${btn('restore','Restore scheduled details','small',p.id)}${stoppable}`,'Apply change',v=>commit({type:'modify',id:p.id,qty:+v.qty,meal:v.meal,note:v.note.trim()}));
+}
+let recognition;
+function voice(){
+  modal('Draft from speech',`<p>Type or dictate a single order. Speech may be processed by your browser provider. Review every field.</p>
+  <textarea name="speech" id="speech" aria-label="Transcript" required placeholder="Tomorrow Rahul la don veg dabbe, pratyeki 90 rupaye"></textarea>
+  <div class="row">${btn('speak',icon('mic')+'Speak','small')}<select aria-label="Language" style="width:auto" id="lang"><option value="en-IN">English</option><option value="hi-IN">Hindi</option><option value="mr-IN">Marathi</option></select></div>`,'Review draft',v=>{
+    const r=parseCommand(v.speech,null,indiaToday());
+    if(r.type!=='order')throw Error('Try a single order with a name, quantity, meal and price.');
+    const o=r.order;
+    if(o.meal==='Non-veg')throw Error('No matching meal on this menu. Check with the customer.');
+    slot=o.slot;move(o.date);
+    add({name:o.customer,price:o.price||'',qty:o.quantity||'',note:o.notes,meal:o.meal==='Veg'?'Homestyle':o.meal,hint:'Check date, meal and price. '+r.warnings.join(' ')});
+  });
+}
+function speak(){
+  const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!Speech)throw Error('Speech unavailable. Type the transcript here.');
+  recognition?.abort();const input=$('speech');recognition=new Speech();recognition.lang=$('lang').value;
+  recognition.onresult=e=>input.value=e.results[0][0].transcript;
+  recognition.onerror=()=>{if(input.isConnected)$('error').textContent='Could not hear the order. Type instead.'};
+  recognition.start();
+}
+dialog.onclose=()=>recognition?.abort();
+
+function inbox(value=''){
+  const sample='Asha Patil: skip\nDiya Jain: make it 4\nKabir Shah: kal nahi';
+  modal('Review messages',serviceTag()+`<p>Paste one change per line as <b>Name: request</b>. These apply to this service only. Remove date words after checking them. The matcher runs locally.</p>
+  <textarea name="lines" id="lines" aria-label="Messages" required maxlength="3000" placeholder="${esc(sample)}">${esc(value)}</textarea>
+  ${mode==='demo'?btn('sample','Load sample','small blue'):''}<small>Examples: skip · send 3 boxes · जैन चाहिए · दोन नाही. Uncertain phrases stay out of the batch.</small>`,'Preview changes',v=>{
+    const s=report(),lines=v.lines.split('\n').map(x=>x.trim()).filter(Boolean);
+    if(!lines.length||lines.length>30)throw Error('Paste 1–30 lines.');
+    const proposals=lines.map(line=>suggest(line,s.rows));
+    const picks=proposals.map((item,i)=>{
+      const a=item.action;
+      if(a&&proposals.filter(x=>x.action?.id===a.id).length>1)return {reason:'Multiple changes for this customer. Resolve manually.'};
+      return item;
+    });
+    modal('Confirm changes',serviceTag()+`<p>Only selected suggestions will be applied. Skipped requests stay unchanged. Raw messages are not saved.</p>`+
+      picks.map((x,i)=>{
+        const a=x.action,p=s.rows.find(t=>t.id===a?.id);
+        return `<div class="gap wraptext"><small>${esc(lines[i])}</small>${!a?`<span class="danger">${esc(x.reason)}</span>`:`<label class="check"><input name="choice" type="checkbox" value="${i}">${esc(p.name)} · ${p.qty} ${p.meal} → ${a.qty?a.qty+' '+a.meal:'Skip'}</label>`}</div>`;
+      }).join('')+`<div class="notice info" id="impact"></div>${btn('revise','Edit messages','small')}`,'Apply selected changes',(_,f)=>{
+        const actions=selected(f);
+        if(!actions.length)throw Error('Select a suggestion or edit your messages.');
+        return write(actions);
+      });
+    const selected=f=>f.getAll('choice').map(i=>picks[i].action).sort((a,b)=>a.qty-s.rows.find(x=>x.id===a.id).qty-(b.qty-s.rows.find(x=>x.id===b.id).qty));
+    const recalc=()=>{
+      try{
+        const actions=selected(new FormData($('form')));
+        const end=actions.reduce((d,a)=>apply(d,key(),a),db),now=summary(end,key());
+        $('impact').innerHTML=`<b>${actions.length} selected · ${s.count} → ${now.count} boxes</b>${diffList(delta(s.current,now.current))}<span>${rupees(s.value)} → ${rupees(now.value)}</span>`;
+      }catch(error){$('impact').textContent=error.message}
+    };
+    $('form').onchange=recalc;recalc();
+    dialog.querySelector('[data-action=revise]').onclick=()=>inbox(v.lines);
+  });
+  dialog.querySelector('[data-action=sample]')?.addEventListener('click',()=>{$('lines').value=sample});
+}
+function portions(s){
+  const locked=!!s.r.base;
+  modal('Per-box portions',`<p>${locked?'Portions are fixed for this run.':'Set whole portions for this service before starting prep.'} Use pieces for rotis and grams for everything else.</p>`+
+    items.map((n,i)=>`<div class="gap"><b>${n}</b><div class="row" style="display:grid;grid-template-columns:repeat(3,1fr)">${meals.map((m,j)=>field('q'+i+j,m,(s.r.recipe||defaults)[i][j],'type="number" required min="0" max="2000" '+(locked?'disabled':''))).join('')}</div></div>`).join(''),
+    locked?'':'Save portions',v=>commit({type:'recipe',recipe:items.map((_,i)=>meals.map((_,j)=>+v['q'+i+j]))}));
+}
+function downloads(){
+  const backup={version:2,seed:db.seed,demo:db.demo,events:db.events.map(({key,action,at})=>({key,action,at}))};
+  const url=URL.createObjectURL(new Blob([JSON.stringify(backup)],{type:'application/json'}));
+  const a=document.createElement('a');a.href=url;a.download='DabbaBolo-'+mode+'-'+day+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);
+}
+async function restore(){
+  const file=$('file').files[0];if(!file||file.size>12000000)throw Error('Select a JSON backup under 12 MB.');
+  const previous=db,ns=getKey(),data=JSON.parse(await file.text());
+  if(data.version!==2||data.demo!==db.demo||!validDay(data.seed)||!Array.isArray(data.events)||data.events.length>20000)throw Error('Use a valid backup from the same workspace, up to 20,000 events.');
+  let rebuilt=initial(data.seed,data.demo);
+  for(const e of data.events){
+    if(!/^\d{4}-\d\d-\d\d\/(Lunch|Dinner)$/.test(e.key)||!Number.isFinite(Date.parse(e.at)))throw Error('Invalid service record.');
+    rebuilt=apply(rebuilt,e.key,e.action);
+    rebuilt.events.at(-1).at=new Date(e.at).toISOString();
+  }
+  if(previous!==db||ns!==getKey()||!dialog.open)return;
+  modal('Replace current workspace?',`<p>This backup contains ${rebuilt.plans.length} plans and ${rebuilt.events.length} events. It replaces all records in this workspace. Export a copy first.</p>`,'Replace workspace',()=>{
+    if(previous!==db||localStorage.getItem(ns)!==JSON.stringify(previous))throw Error('Workspace changed. Reload first.');
+    localStorage.setItem(ns,JSON.stringify(rebuilt));db=rebuilt;dialog.close();render();
+  });
+}
+function workspace(){
+  modal('Workspace',`<p>${mode==='demo'?'Fictional orders for trying the workflow.':'Your own private browser workspace.'} No cloud sync. Anyone using this browser profile can access the records and unencrypted exports.</p>
+  ${btn('switch',mode==='demo'?'Switch to my kitchen':'Switch to demo kitchen','primary')}
+  ${mode==='demo'?btn('reset','Reset demo orders'):''}
+  ${btn('export','Download backup · '+db.events.length+' events')}
+  <label>Restore a backup<input id="file" type="file" accept=".json"></label>${btn('restoreFile','Check backup')}
+  ${location.protocol==='file:'?'':`<a class="btn" href="classic.html">Open original voice order book</a>`}
+  ${btn('guide','How it works','plain')}`);
+}
+function importOld(){
+  if(mode==='demo')throw Error('Switch to My kitchen before importing personal orders.');
+  const old=JSON.parse(localStorage.getItem('dabbabolo.orders.v1')||'[]');
+  const available=old.filter(o=>!o.sample&&o.date===day&&o.slot===slot&&!o.paid&&o.meal!=='Non-veg'&&!validateOrder(o).length&&Number.isInteger(o.price)&&/^[a-z0-9-]{1,80}$/i.test(o.id)&&!db.plans.some(p=>p.id==='old-'+o.id));
+  modal('Import a single order',serviceTag()+`<p>Copy unpaid Veg or Jain orders for this service from the original order book. Add an area and confirm the details. This is a one-time copy. Payments do not sync.</p>${available.map((o,i)=>btn('legacy',esc(o.customer)+' × '+o.quantity+' · '+rupees(o.price*o.quantity),'',i)).join('')||'<p>No eligible orders on this browser and origin.</p>'}`);
+  dialog.querySelectorAll('[data-action=legacy]').forEach(b=>b.onclick=()=>{
+    const o=available[b.dataset.id];add({id:'old-'+o.id,name:o.customer,price:o.price,qty:o.quantity,note:o.notes,meal:o.meal==='Veg'?'Homestyle':o.meal});
+  });
+}
+async function routeAction(a,id){
+  const s=report(),p=s.rows.find(x=>x.id===id);
+  switch(a){
+    case 'close':return dialog.close();
+    case 'tab':tab=id;render();return window.scrollTo(0,0);
+    case 'slot':slot=id;return move(day);
+    case 'today':return move(indiaToday());
+    case 'prev':case 'next':return move(dayAfterN(day,a==='prev'?-1:1));
+    case 'clear':return move(day);
+    case 'add':return add();
+    case 'edit':return edit(p);
+    case 'restore':{
+      const original=db.plans.find(x=>x.id===id);
+      for(const n of ['qty','meal','note'])$('form').elements[n].value=original[n];
+      return;
+    }
+    case 'stop':return modal('End repeating plan?',`<p>Keep ${esc(p.name)} on ${day} and stop future occurrences. Past services remain intact.</p>`,'End plan',()=>commit({type:'stop',id}));
+    case 'voice':return voice();
+    case 'speak':return speak();
+    case 'import':return importOld();
+    case 'inbox':return inbox();
+    case 'recipe':return portions(s);
+    case 'cap':return modal('Service capacity',serviceTag()+field('cap','Maximum boxes',s.r.cap,'type="number" required min="1" max="999"'),'Update capacity',v=>commit({type:'cap',cap:+v.cap}));
+    case 'lock':return modal('Start kitchen prep?',serviceTag()+`<p>Record the original ${s.count} boxes and freeze portion sizes. Future edits will show the difference before packing continues.</p>${ingredientList(s)}`,'Start prep',()=>commit({type:'lock'},()=>{tab='Kitchen'}));
+    case 'review':return modal('Adjust kitchen batches',serviceTag()+`<p>Standard portions per batch. Check special instructions separately before packing.</p>${adjustments(s)}`,'Kitchen has adjusted',()=>commit({type:'ack'}));
+    case 'forward':case 'backstage':return commit({type:'stage',id,stage:p.stage+(a==='forward'?1:-1)});
+    case 'pay':return modal(p.paid?'Reverse collection?':'Confirm payment',`<p>${esc(p.name)} · ${day} · ${slot} · ${rupees(p.qty*p.price)}. This only changes the record. It does not move money.</p>`,p.paid?'Reverse collection':'Mark received',()=>commit({type:'pay',id,paid:!p.paid}));
+    case 'print':return window.print();
+    case 'workspace':return workspace();
+    case 'export':return downloads();
+    case 'restoreFile':return restore();
+    case 'switch':{
+      const to=mode==='demo'?'live':'demo';
+      localStorage.setItem(prefix+'mode',to);mode=to;load();dialog.close();tab='Board';slot='Lunch';return move(indiaToday());
+    }
+    case 'reset':return modal('Reset sample kitchen?','<p>Replace your demo changes with the sample week. Personal orders stay untouched.</p>','Reset demo',()=>{
+      if(mode!=='demo')return;
+      localStorage.removeItem(getKey());load();dialog.close();tab='Board';slot='Lunch';move(indiaToday());
+    });
+    case 'guide':return modal('From order to delivery',`<p>1. Choose a date and service. Add a single order or a weekly schedule. Each service starts with capacity for 32 boxes. Edit capacity as needed.</p><p>2. Set portions in Kitchen. Start prep to save the first count. Review messages against this service and confirm each suggested change.</p><p>3. Adjust batches, check notes and acknowledge the difference. Pack by area, mark delivery and record full payment on Dispatch.</p><p>4. Review Activity and download a backup from the workspace menu. This is a single-device tool. Use one editing tab. Notes require human review for dietary needs.</p>`);
+  }
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-action]');
+  if(b)routeAction(b.dataset.action,b.dataset.id).catch(fail);
+});
+window.addEventListener('storage',e=>{
+  if(e.key===getKey()||e.key===null){
+    if(dialog.open)dialog.close();load();render();notify('Workspace refreshed from another tab.');
+  }
+});
+render();
