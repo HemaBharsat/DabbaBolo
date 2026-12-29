@@ -17,12 +17,35 @@ with sync_playwright() as pw:
                 else: route.fulfill(status=404)
             p.route(url+"/**",serve)
         p.goto(url)
+        p.get_by_role('button',name='Skip intro').click()
+        p.reload()
+        p.locator('#date').wait_for()
+        assert not p.locator('.firstRun').count()
+        p.get_by_role('button',name='How it works').last.click()
+        p.get_by_role('button',name='Replay intro').click()
+        p.keyboard.press('Escape')
+        p.locator('.firstRun').wait_for(state='detached')
+        p.evaluate('scrollTo(0,0)')
         p.wait_for_timeout(300)
         def shot(n):
             if '--screenshots' in sys.argv: p.screenshot(path=f'{n}{w}.png')
             assert p.evaluate('document.documentElement.scrollWidth <= innerWidth')
         def hit(n):p.get_by_role('button',name=n,exact=True).last.click()
+        def calendar(n):
+            p.locator('#date').click()
+            p.wait_for_timeout(460)
+            shot(n)
+            assert p.locator('.wall').evaluate('el => el.scrollWidth <= el.clientWidth')
+        def scenes():
+            for tab in ('Kitchen','Dispatch','Activity','Board'):
+                hit(tab)
+                assert p.locator('h1 .emblem').get_attribute('data-scene')==tab
         shot('board')
+        original=p.locator('#date').get_attribute('aria-label')
+        calendar('wall')
+        p.keyboard.press('Escape')
+        assert p.locator('#date').get_attribute('aria-label')==original
+        scenes()
         if w<=640: assert p.locator('#search').bounding_box()['y']<h-85
         p.locator('[data-action=focus][data-id=Instructions]').click()
         assert p.locator('tbody tr').count()==5
@@ -40,14 +63,39 @@ with sync_playwright() as pw:
         assert p.locator('html').get_attribute('data-service')=='dinner'
         assert p.locator('tbody tr').count()==6
         hit('Review messages')
+        p.wait_for_timeout(350)
+        shot('mail'+p.locator('html').get_attribute('data-service'))
         hit('Load sample')
+        assert '3 / 30' in p.locator('#mailCount').inner_text()
+        draft=p.locator('#lines').input_value()
+        hit('Preview changes')
+        assert p.locator('.held').count()==1
+        assert p.get_by_role('button',name='Apply selected changes').is_disabled()
+        hit('Edit messages')
+        assert p.locator('#lines').input_value()==draft
         hit('Preview changes')
         assert p.locator('dialog input[type=checkbox]').count()==2
         for el in p.locator('dialog input[type=checkbox]').all():el.check()
         assert '13 → 13' in p.locator('#impact').inner_text()
         hit('Close')
         hit('Kitchen')
-        assert p.locator('.moonrise').is_visible()
+        assert p.locator('.emblem[data-scene=Kitchen]').is_visible()
+        scenes()
+        calendar('nightwall')
+        p.get_by_label('Year',exact=True).select_option(label='2028')
+        p.get_by_label('Month',exact=True).select_option(label='February')
+        p.locator('[data-day="2028-02-29"]').click()
+        assert '29 Feb 2028' in p.locator('#date').get_attribute('aria-label')
+        p.locator('#date').click()
+        p.keyboard.press('ArrowRight')
+        p.keyboard.press('Enter')
+        assert 'Mar 2028' in p.locator('#date').inner_text()
+        assert '1 Mar 2028' in p.locator('#date').get_attribute('aria-label')
+        p.locator('#date').click()
+        hit('Previous month')
+        hit('Next month')
+        p.locator('.wall [data-cal=today]').click()
+        assert p.locator('#date').get_attribute('aria-label')==original
         hit('Board')
         hit('New order')
         p.wait_for_timeout(260)
@@ -70,7 +118,16 @@ with sync_playwright() as pw:
         hit('Start prep')
         hit('Board')
         hit('Review messages')
+        p.wait_for_timeout(350)
+        shot('mail'+p.locator('html').get_attribute('data-service'))
         hit('Load sample')
+        assert '3 / 30' in p.locator('#mailCount').inner_text()
+        draft=p.locator('#lines').input_value()
+        hit('Preview changes')
+        assert p.locator('.held').count()==1
+        assert p.get_by_role('button',name='Apply selected changes').is_disabled()
+        hit('Edit messages')
+        assert p.locator('#lines').input_value()==draft
         hit('Preview changes')
         for el in p.locator('dialog input[type=checkbox]').all():el.check()
         shot('batch')
@@ -109,6 +166,11 @@ with sync_playwright() as pw:
         p.locator('input[name=name]').fill('Leena')
         p.locator('input[name=route]').fill('Central')
         p.locator('#repeat').check()
+        p.locator('#endDate').click()
+        assert p.locator('.wall').is_visible()
+        p.keyboard.press('ArrowRight')
+        p.keyboard.press('Enter')
+        assert p.locator('input[name=name]').input_value()=='Leena'
         hit('Save order')
         hit('Next day')
         hit('Edit Leena')
