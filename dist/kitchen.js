@@ -24,7 +24,11 @@ const art=`<svg class="art" aria-hidden="true" viewBox="0 0 190 184"><defs>
 ${[116,87,58].map((y,i)=>`<g transform="translate(0 ${y})"><path d="M41 0v21c0 26 108 26 108 0V0" fill="url(#steel)"/><ellipse cx="95" cy="0" rx="54" ry="17" fill="${i===2?'url(#cap)':'#7396ec'}"/><path d="M47 18q4 8 24 11" stroke="white" fill="none" opacity=".8"/></g>`).join('')}
 <ellipse cx="95" cy="55" rx="43" ry="12" fill="url(#cap)"/><path d="M71 54V35q0-11 11-11h26q11 0 11 11v19h-8V36q0-4-5-4H84q-5 0-5 4v18Z" fill="url(#steel)"/>
 <path d="M116 74v82l10-3V72Z" fill="#c8e86a"/><rect x="113" y="97" width="16" height="23" rx="4" fill="#ebff94"/><path d="M118 105h6M118 110h6"/></g></svg>`;
-const btn=(a,label,cls='',id='',title='')=>`<button type="button" data-action="${a}" data-id="${esc(id)}" class="${cls}" ${title?'aria-label="'+esc(title)+'" title="'+esc(title)+'"':''}>${label}</button>`;
+const btn=(a,label,cls='',id='',title='')=>shared&&shared.role!=='owner'&&(
+  ['add','edit','cap','recipe','pay','backstage','inbox','import','voice','restore','stop'].includes(a)||
+  shared.role==='delivery'&&['lock','review'].includes(a)||
+  a==='forward'&&label!==(shared.role==='kitchen'?'Pack':'Deliver')
+)?'':`<button type="button" data-action="${a}" data-id="${esc(id)}" class="${cls}" ${title?'aria-label="'+esc(title)+'" title="'+esc(title)+'"':''}>${label}</button>`;
 const opt=(values,selected)=>values.map(v=>`<option ${v===selected?'selected':''}>${esc(v)}</option>`).join('');
 const field=(name,label,value='',attr='')=>`<label>${label}<input name="${name}" value="${esc(value)}" ${attr}></label>`;
 const select=(name,label,values,value)=>`<label>${label}<select name="${name}">${opt(values,value)}</select></label>`;
@@ -47,23 +51,107 @@ function load(){
   }catch{unavailable=true;db=initial(indiaToday(),true)}
 }
 try{if(localStorage.getItem(prefix+'mode')==='live'||(!localStorage.getItem(prefix+'mode')&&localStorage.getItem('dabbabolo.orders.v1')))mode='live'}catch{}
+let cloud,connection,shared,waitTimer;
+function leave(){
+  clearTimeout(waitTimer);
+  connection?.close();connection=null;shared=null;
+  dialog.close();dialog.innerHTML='';
+  load();tab='Board';slot='Lunch';move(indiaToday());
+}
+function join(owner){
+  if(!cloud.current()?.emailVerified)return account();
+  if(!/^[-_a-zA-Z0-9]{10,128}$/.test(owner))throw Error('Enter the full owner ID.');
+  if(shared)leave();
+  connection?.close();clearTimeout(waitTimer);
+  modal('Opening kitchen','<p>Checking membership and loading the current service…</p>'+btn('leave','Cancel'));
+  const denied=()=>{
+    leave();notify('Kitchen unavailable. Check membership and connection.');
+  };
+  waitTimer=setTimeout(denied,15000);
+  connection=cloud.connect(owner,indiaToday(),next=>{
+    if(!next.online&&shared?.owner!==owner)return;
+    clearTimeout(waitTimer);
+    const first=!shared||shared.owner!==owner;
+    const stale=shared&&(shared.head!==next.head||shared.role!==next.role);
+    shared=next;db=next.db;unavailable=false;
+    if(first||stale){dialog.close();dialog.innerHTML=''}
+    if(first){tab=next.role==='delivery'?'Dispatch':'Board';slot='Lunch';move(indiaToday())}
+    else render();
+  },denied);
+}
+async function authTask(fn){
+  const form=$('form');
+  if(form?.ariaBusy==='true')return;
+  if(form)form.ariaBusy='true';
+  try{
+    await fn();
+    if(!dialog.open||form!==$('form'))return;
+    await account();
+  }catch(e){fail(Error(cloud.friendly(e)))}
+  finally{if(form)form.ariaBusy='false'}
+}
+async function account(page='login'){
+  if(!cloud){
+    modal('Team sign-in','<p>Connecting to Firebase…</p>');
+    try{cloud=await import('./cloud.js');await cloud.ready}
+    catch{cloud=null;throw Error('Sign-in unavailable. Check your connection. Local kitchens remain available.')}
+    if(!dialog.open)return;
+  }
+  const u=cloud.current();
+  const out=btn('signout','Sign out','plain');
+  if(u&&!u.emailVerified)return modal('Verify your email',`<p>Open the verification link sent to ${esc(u.email)}, then return here.</p>${btn('verified','Check verification','primary')}${btn('resend','Resend email')}${out}`);
+  if(u){
+    return modal('Team kitchens',`<p class="wraptext">Signed in as <b>${esc(u.email)}</b></p>
+    ${field('self','Your account ID',u.uid,'readonly')}
+    <small>Share your ID with the owner to request access. Your personal cloud kitchen starts empty. Local orders stay on this device.</small>
+    ${btn('own','Open my cloud kitchen','primary')}${btn('members','Manage my team')}
+    ${btn('join','Open another kitchen')}${shared?btn('leave','Back to local workspace'):''}${shared?.role==='owner'?btn('export','Download kitchen backup'):''}${out}`);
+  }
+  const signup=page==='signup',reset=page==='reset';
+  modal(reset?'Reset password':signup?'Create an account':'Sign in to your kitchen',
+    `<p>${reset?'Enter your account email to request a reset link.':'Share prep, packing and delivery updates with your team.'}</p>
+    ${reset?'':btn('google','Continue with Google','wide')}
+    ${field('email','Email','','type="email" autocomplete="email" required')}
+    ${reset?'':field('password','Password','','type="password" required '+(signup?'minlength="12" autocomplete="new-password" placeholder="At least 12 characters"':'autocomplete="current-password"'))}
+    <div class="row">${btn(signup||reset?'login':'signup',signup||reset?'Back to sign in':'Create account','small plain')}${!signup&&!reset?btn('forgot','Forgot password?','small plain'):''}</div>
+    <small>Close to keep using your browser workspace. Local orders stay separate.</small>`,
+    reset?'Send reset link':signup?'Register and verify':'Sign in',v=>{
+      if(reset)return cloud.reset(v.email.trim()).then(()=>modal('Check your email','<p>If the account exists, look for a reset link.</p>'+btn('login','Back to sign in'))).catch(e=>fail(Error(cloud.friendly(e))));
+      return authTask(()=>cloud[signup?'register':'login'](v.email.trim(),v.password));
+    });
+}
+async function members(){
+  const list=await cloud.roster();
+  if(!dialog.open)return;
+  modal('Manage my team',`<p>Both roles can read all orders, notes and prices. Confirm the account ID with the person before granting access.</p>
+  ${Object.entries(list).map(([id,role])=>`<div class="line"><div class="wraptext">${esc(id)}<small>${esc(role)}</small></div>${btn('remove','Revoke','small',id)}</div>`).join('')}
+  ${field('member','Team member account ID','','required autocomplete="off"')}
+  <label>Role<select name="role"><option value="kitchen">Kitchen · prep and pack</option><option value="delivery">Delivery · mark delivered</option></select></label>
+  ${btn('account','Back','small plain')}`,'Review access',v=>{
+    const id=v.member.trim();
+    modal('Confirm team access',`<p class="wraptext">Give ${esc(id)} the ${esc(v.role)} role in your own kitchen? They will have access to the full service history.</p>`,'Grant access',async()=>{await cloud.grant(id,v.role);await members()});
+  });
+}
+
 load();
 function render(){
   const s=report();
-  $('workspace').innerHTML=(unavailable?'Read only':mode==='demo'?'Demo kitchen':'My kitchen')+icon('down');
-  $('workspace').dataset.action='workspace';
+  $('workspace').innerHTML=(shared?'Team · '+shared.role:unavailable?'Read only':mode==='demo'?'Demo kitchen':'My kitchen')+icon('down');
+  $('workspace').dataset.action=shared?'account':'workspace';
+  $('access').innerHTML=shared||location.protocol==='file:'?'':btn('account',cloud?.current()?'Account':'Sign in','small blue');
   $('nav').innerHTML=['Board','Kitchen','Dispatch','Activity'].map(t=>btn('tab',icon(t)+t,tab===t?'selected':'',t)).join('');
   const heading=tab==='Board'?slot+' service':tab==='Kitchen'?'Kitchen prep':tab==='Dispatch'?'Pack & deliver':'Service history';
   $('main').innerHTML=`${unavailable?'<div role="alert" class="notice">Storage unavailable. Read-only samples shown. Existing records have not been overwritten.</div>':''}
+    ${shared?`<div class="notice wraptext">${shared.online?'Connected':'Offline · edits paused'} · ${shared.role} · Kitchen ${esc(shared.owner)} · Revision ${shared.head}${shared.rejected.length?' · Skipped invalid updates '+shared.rejected.join(', '):''}</div>`:''}
     <div class="between title"><div><h1>${heading}</h1><p>${nice(day)} · ${s.active.length} orders · ${s.count} boxes</p></div>
     <div class="row">${tab==='Board'?btn('inbox',icon('messages')+'Review messages')+btn('add',icon('add')+'New order','primary'):btn('print',icon('print')+'Print sheet')+btn('tab','Back to board','primary','Board')}</div></div>
     <div class="between tools"><div class="row"><div class="dates">${btn('prev',icon('back'),'','','Previous day')}<input id="date" aria-label="Service date" type="date" value="${day}" min="2000-01-01" max="2099-12-31">${btn('next',icon('next'),'','','Next day')}</div>${btn('today','Today',day===indiaToday()?'blue':'')}</div>
     <div class="group">${['Lunch','Dinner'].map((t,i)=>btn('slot',icon(i?'moon':'sun')+t,t===slot?'selected':'',t)).join('')}</div></div>
     <div class="layout"><div class="stack">${tab==='Board'?board(s):tab==='Kitchen'?kitchen(s):tab==='Dispatch'?dispatch(s):historyView()}</div>
     <aside class="stack sidebar">${hero(s)}${s.pending.length?changeBox(s):''}${mixView(s)}
-    <div class="box pad gap"><h3>${mode==='demo'?'Exploring the demo?':'Your workspace'}</h3><p class="sub">${mode==='demo'?'Try a late swap. Start prep, then open Review messages and load the sample. Your own kitchen stays separate.':'Orders are saved on this device. Export your records before clearing browser storage.'}</p>
-    ${btn('workspace',mode==='demo'?'Open my kitchen':'Workspace & backup','wide')}</div></aside></div>
-    <div class="between foot"><span>India Standard Time · Saved in this browser</span>${btn('guide','How it works','plain small')}</div><div class="print">${paper(s)}</div>`;
+    <div class="box pad gap"><h3>${shared?'Team workspace':mode==='demo'?'Exploring the demo?':'Your workspace'}</h3><p class="sub">${shared?'Your changes sync to this kitchen. Team members can read service history.':mode==='demo'?'Try a late swap. Start prep, then open Review messages and load the sample. Your own kitchen stays separate.':'Orders are saved on this device. Export your records before clearing browser storage.'}</p>
+    ${btn('workspace',shared?'Team & account':mode==='demo'?'Open my kitchen':'Workspace & backup','wide')}</div></aside></div>
+    <div class="between foot"><span>India Standard Time · ${shared?'Cloud kitchen':'Saved in this browser'}</span>${btn('guide','How it works','plain small')}</div><div class="print">${paper(s)}</div>`;
   if(tab==='Board'){drawRows();$('search').oninput=e=>{query=e.target.value;drawRows()};$('routes').onchange=e=>{area=e.target.value;drawRows()}}
   $('date').onchange=e=>{if(e.target.value&&e.target.validity.valid)move(e.target.value)};
 }
@@ -134,10 +222,10 @@ function dispatch(s){
 }
 function historyView(){
   const entries=db.events.filter(x=>x.key===key()).reverse();
-  return `<section class="box pad"><h2>Activity · ${entries.length}</h2>${entries.map(e=>`<div class="line"><div class="wraptext">${esc(e.text)}<small>${new Date(e.at).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'})} IST</small></div></div>`).join('')||'<p class="space">No changes recorded for this service.</p>'}</section>`;
+  return `<section class="box pad"><h2>Activity · ${entries.length}</h2>${entries.map(e=>`<div class="line"><div class="wraptext">${esc(e.text)}<small>${e.actor?'By '+esc(e.actor)+' · ':''}${new Date(e.at).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'})} IST</small></div></div>`).join('')||'<p class="space">No changes recorded for this service.</p>'}</section>`;
 }
 function paper(s){
-  return `<h1>DabbaBolo · ${slot}</h1><p>${day} · ${s.count} boxes · ${mode==='demo'?'DEMO · ':''}${!s.r.base?'DRAFT':s.pending.length?'CHANGES PENDING':'PREP STARTED'} · Revision ${db.revision}</p>
+  return `<h1>DabbaBolo · ${slot}</h1><p>${day} · ${s.count} boxes · ${!shared&&mode==='demo'?'DEMO · ':''}${!s.r.base?'DRAFT':s.pending.length?'CHANGES PENDING':'PREP STARTED'} · Revision ${db.revision}</p>
   ${tab==='Activity'?historyView():`${tab==='Kitchen'?ingredientList(s)+diffList(s.pending):''}${routes(s.active).map(route=>`<h2 class="space">${esc(route)}</h2>${s.active.filter(p=>p.route===route).map(p=>`<section class="line"><div>${p.stage?'☑':'☐'} ${esc(p.name)} · ${p.qty} × ${p.meal}<small>${esc(p.note)}</small></div>${tab==='Kitchen'?'':p.paid?'Paid':rupees(p.qty*p.price)}</section>`).join('')}`).join('')}`}
   <p class="space">${s.pending.length?'Review changes before packing.':''}</p>`;
 }
@@ -153,6 +241,12 @@ function modal(title,html,label,fn){
 const fail=err=>dialog.open?$('error').textContent=err.message:notify(err.message);
 async function write(actions,after){
   if(unavailable)throw Error('Storage unavailable. Open in a browser with local storage.');
+  if(shared){
+    const session=connection;
+    await session.write(db,key(),actions);
+    if(session!==connection)return;
+    dialog.close();if(after)after();render();notify('Saved to team kitchen');return;
+  }
   const keyAtClick=key(),old=db,ns=getKey();
   const save=()=>{
     if(ns!==getKey()||old!==db||JSON.stringify(old)!==localStorage.getItem(ns))throw Error('This workspace changed in another tab. Reload before saving.');
@@ -167,7 +261,7 @@ async function write(actions,after){
 const commit=(a,fn)=>write([a],fn);
 const serviceTag=()=>`<p>${slot} · ${nice(day)} · ${day.slice(0,4)}</p>`;
 function add(draft={}){
-  modal('New order',serviceTag()+`<div class="row">${btn('voice',icon('mic')+'Dictate or type','small blue')}${btn('import','From order book','small')}</div>
+  modal('New order',serviceTag()+`<div class="row">${btn('voice',icon('mic')+'Dictate or type','small blue')}${shared?'':btn('import','From order book','small')}</div>
   ${draft.hint?'<div class="notice">'+esc(draft.hint)+'</div>':''}
   ${field('name','Customer',draft.name,'required maxlength="60" autocomplete="off"')}
   <div class="two">${field('route','Delivery area',draft.route,'required list="areas" maxlength="50"')}${select('meal','Meal',meals,draft.meal)}</div>
@@ -220,7 +314,7 @@ function inbox(value=''){
   const sample='Asha Patil: skip\nDiya Jain: make it 4\nKabir Shah: kal nahi';
   modal('Review messages',serviceTag()+`<p>Paste one change per line as <b>Name: request</b>. These apply to this service only. Remove date words after checking them. The matcher runs locally.</p>
   <textarea name="lines" id="lines" aria-label="Messages" required maxlength="3000" placeholder="${esc(sample)}">${esc(value)}</textarea>
-  ${mode==='demo'?btn('sample','Load sample','small blue'):''}<small>Examples: skip · send 3 boxes · जैन चाहिए · दोन नाही. Uncertain phrases stay out of the batch.</small>`,'Preview changes',v=>{
+  ${!shared&&mode==='demo'?btn('sample','Load sample','small blue'):''}<small>Examples: skip · send 3 boxes · जैन चाहिए · दोन नाही. Uncertain phrases stay out of the batch.</small>`,'Preview changes',v=>{
     const s=report(),lines=v.lines.split('\n').map(x=>x.trim()).filter(Boolean);
     if(!lines.length||lines.length>30)throw Error('Paste 1–30 lines.');
     const proposals=lines.map(line=>suggest(line,s.rows));
@@ -279,6 +373,7 @@ async function restore(){
   });
 }
 function workspace(){
+  if(shared)return account();
   modal('Workspace',`<p>${mode==='demo'?'Fictional orders for trying the workflow.':'Your own private browser workspace.'} No cloud sync. Anyone using this browser profile can access the records and unencrypted exports.</p>
   ${btn('switch',mode==='demo'?'Switch to my kitchen':'Switch to demo kitchen','primary')}
   ${mode==='demo'?btn('reset','Reset demo orders'):''}
@@ -299,7 +394,19 @@ function importOld(){
 async function routeAction(a,id){
   const s=report(),p=s.rows.find(x=>x.id===id);
   switch(a){
-    case 'close':return dialog.close();
+    case 'account':case 'login':return account();
+    case 'signup':return account('signup');
+    case 'forgot':return account('reset');
+    case 'google':return authTask(cloud.google);
+    case 'verified':return authTask(async()=>{await cloud.refresh();if(!cloud.current().emailVerified)throw Error('Verification is still pending.')});
+    case 'resend':await cloud.verify();$('error').textContent='Verification sent.';return;
+    case 'signout':leave();await cloud.logout();render();return notify('Signed out.');
+    case 'own':return join(cloud.current().uid);
+    case 'join':return modal('Open another kitchen',field('owner','Owner account ID','','required autocomplete="off"')+'<p>The owner must grant you access first.</p>','Connect',v=>join(v.owner.trim()));
+    case 'members':return members();
+    case 'remove':return modal('Revoke access?',`<p class="wraptext">Remove ${esc(id)} from your kitchen?</p>`,'Revoke access',async()=>{await cloud.grant(id,null);await members()});
+    case 'leave':return leave();
+    case 'close':if(connection&&!shared)return leave();dialog.close();dialog.innerHTML='';return;
     case 'tab':tab=id;render();return window.scrollTo(0,0);
     case 'slot':slot=id;return move(day);
     case 'today':return move(indiaToday());
@@ -338,12 +445,13 @@ async function routeAction(a,id){
     case 'guide':return modal('From order to delivery',`<p>1. Choose a date and service. Add a single order or a weekly schedule. Each service starts with capacity for 32 boxes. Edit capacity as needed.</p><p>2. Set portions in Kitchen. Start prep to save the first count. Review messages against this service and confirm each suggested change.</p><p>3. Adjust batches, check notes and acknowledge the difference. Pack by area, mark delivery and record full payment on Dispatch.</p><p>4. Review Activity and download a backup from the workspace menu. This is a single-device tool. Use one editing tab. Notes require human review for dietary needs.</p>`);
   }
 }
+dialog.addEventListener('cancel',()=>{if(connection&&!shared)leave()});
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-action]');
   if(b)routeAction(b.dataset.action,b.dataset.id).catch(fail);
 });
 window.addEventListener('storage',e=>{
-  if(e.key===getKey()||e.key===null){
+  if(!shared&&(e.key===getKey()||e.key===null)){
     if(dialog.open)dialog.close();load();render();notify('Workspace refreshed from another tab.');
   }
 });
