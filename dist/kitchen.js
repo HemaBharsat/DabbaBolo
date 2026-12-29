@@ -30,10 +30,14 @@ Object.assign(paths,{
   sort:'M7 20V4L3 8m14-4v16l4-4'
 });
 $('drawing').innerHTML=`<svg viewBox="0 0 230 170" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round">
-<g opacity=".54"><circle cx="157" cy="64" r="33" stroke-dasharray="1 3"/>
+<g class="city" opacity=".54"><circle cx="157" cy="64" r="33" stroke-dasharray="1 3"/>
 <path d="M0 129V73h35v55M0 68h38l-8-8H6zM18 59V43l12 4-12 4M35 127V89h27V72h18v56m0-22h15V94h27v33M122 127V85h29v42m0-29h17v29M163 98V78h37v49M169 77q-1-13 13-21 14 9 13 21M182 56V45m18 81V62h30M213 62V50h17M0 127h230M90 44q7-3 11 3 5-8 12-6M54 30q5-3 9 2 3-6 9-5"/>
-${[9,23,45,66,105,133,174,187,209,222].map((x,i)=>`<path d="M${x} ${[94,94,107,91,113,105,96,96,88,88][i]}v-8q3-6 6 0v8z"/>`).join('')}</g>
-<g stroke-width="2" fill="#183e35"><path d="M19 138h191M4 138h7m169 7h21M53 146h57"/>
+${[9,23,45,66,105,133,174,187,209,222].map((x,i)=>`<path class="window" d="M${x} ${[94,94,107,91,113,105,96,96,88,88][i]}v-8q3-6 6 0v8z"/>`).join('')}</g>
+<g class="nightSky" stroke="none" fill="#ffcd8b"><path d="M157 37a18 18 0 1 0 12 25q-23-4-12-25Z"/>
+<path d="M90 14l2 5 5 2-5 2-2 5-2-5-5-2 5-2zm112 12 1 4 4 1-4 1-1 4-1-4-4-1 4-1z"/>
+<circle cx="64" cy="53" r="2"/><circle cx="132" cy="8" r="1.6"/><circle cx="22" cy="19" r="1.5"/>
+<path fill="#ffd588" opacity=".25" d="M142 74 212 63V98L142 80Z"/></g>
+<g class="scooter" stroke-width="2" fill="#183e35"><path d="M19 138h191M4 138h7m169 7h21M53 146h57"/>
 ${[74,154].map(x=>`<circle cx="${x}" cy="125" r="13"/><circle cx="${x}" cy="125" r="7"/>`).join('')}
 <path d="M50 122q3-25 17-27h28l10 23h18l13-23-9-16 8-3q14 17 12 34l-17 17H94v-5zM138 115q20-17 34 5h-35zM125 75q12-6 19-3v10l-14 1zM121 74h-9m17-2-6-12"/>
 <ellipse cx="120" cy="58" rx="5" ry="3"/><rect x="61" y="88" width="41" height="8" rx="4"/>
@@ -64,7 +68,7 @@ let mode='demo',day=indiaToday(),slot='Lunch',tab='Board',query='',area='All rou
 const key=()=>day+'/'+slot;
 const report=()=>summary(db,key());
 const getKey=()=>prefix+mode;
-const notify=message=>{clearTimeout(toastTimer);$('toast').textContent=message;toastTimer=setTimeout(()=>$('toast').textContent='',4000)};
+const notify=message=>{clearTimeout(toastTimer);$('toast').textContent=message;animate($('toast'),[{opacity:0,translate:'0 10px'},{opacity:1,translate:'0 0'}],240);toastTimer=setTimeout(()=>$('toast').textContent='',4000)};
 function load(){
   try{
     const saved=localStorage.getItem(getKey());
@@ -159,10 +163,77 @@ async function members(){
 
 load();
 const boxes=n=>n+(n===1?' box':' boxes');
+// Animation is decorative. Changes to orders never wait for a transition.
+const root=document.documentElement;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+let quiet=false;
+try{quiet=localStorage.getItem(prefix+'quiet')==='true'}catch{}
+function syncMotion(){
+  root.dataset.motion=quiet||reduce.matches?'off':'on';
+  if(root.dataset.motion==='off')document.getAnimations?.().forEach(a=>a.cancel());
+  const control=$('motion');
+  if(control){
+    control.textContent=reduce.matches?'Reduced motion (system)':quiet?'Motion off':'Motion on';
+    control.disabled=reduce.matches;
+    control.setAttribute('aria-pressed',String(root.dataset.motion==='on'));
+  }
+}
+reduce.addEventListener('change',syncMotion);
+syncMotion();
+function animate(el,frames,ms=300,delay=0){
+  if(root.dataset.motion==='off'||!el?.animate||document.hidden)return;
+  el.animate(frames,{duration:ms,delay,fill:'backwards',easing:'cubic-bezier(.2,.74,.25,1)'});
+}
+function revealRows(){
+  document.querySelectorAll('.content tbody tr,.content .packrow,.content .portiongrid,.content .line').forEach((el,i)=>{
+    if(i<9)animate(el,[{opacity:.42,transform:'translateY(5px)'},{opacity:1,transform:'none'}],220,i*23);
+  });
+}
+let changing;
+function selectService(id){
+  if(slot===id&&!changing)return;
+  changing?.skipTransition();
+  const change=()=>{
+    slot=id;move(day);
+    document.querySelector('.group .selected').focus({preventScroll:true});
+    enterService(true);
+  };
+  if(!document.startViewTransition||root.dataset.motion==='off')return change();
+  const transition=document.startViewTransition(change);
+  changing=transition;
+  transition.finished.finally(()=>{if(changing===transition)changing=null});
+}
+function enterService(shift){
+  if(shift){
+    const control=document.querySelector('.group .selected');
+    animate(control,[{opacity:.45},{opacity:1}],250);
+    animate(control?.querySelector('svg'),[{transform:'rotate(-90deg) scale(.5)'},{transform:'none'}],460);
+    animate(document.querySelector('.ticket .art'),[{transform:'rotate(-16deg) translateY(14px)',opacity:0},{transform:'rotate(4deg) translateY(-2px)',opacity:1},{transform:'none',opacity:1}],600);
+    animate(document.querySelector('.moonrise'),[{transform:'translate(-9px,16px) rotate(-38deg)',opacity:0},{transform:'none',opacity:1}],640);
+    animate(document.querySelector('.meter i'),[{transform:'scaleX(0)'},{transform:'scaleX(1)'}],620);
+    animate(document.querySelector('.blend'),[{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0)'}],520);
+    animate(document.querySelector('.scooter'),[{transform:'translateX(-18px)'},{transform:'translateX(2px)'},{transform:'none'}],680);
+  }
+  animate(document.querySelector('.title h1'),[{opacity:.35,transform:'translateY(6px)'},{opacity:1,transform:'none'}]);
+  revealRows();
+}
+function acknowledge(actions){
+  const ids=new Set(actions.map(a=>a.id||a.plan?.id));
+  document.querySelectorAll('[data-order]').forEach(el=>{
+    if(ids.has(el.dataset.order))animate(el,[{backgroundColor:slot==='Dinner'?'#594976':'#fbe3a9'},{backgroundColor:'transparent'}],920);
+  });
+  animate(document.querySelector('.big'),[{transform:'scale(.95)'},{transform:'none'}],350);
+}
+const moon=`<svg class="moonrise" aria-hidden="true" viewBox="0 0 84 58">
+  <path fill="#ffcd8b" d="M43 8a20 20 0 1 0 17 29A21 21 0 0 1 43 8Z"/>
+  <g fill="#eee1ff"><path d="M60 7q1 7 7 8-6 1-7 8-1-7-7-8 6-1 7-8ZM11 28q1 5 5 6-4 1-5 6-1-5-5-6 4-1 5-6Z"/>
+  <circle cx="73" cy="31" r="1.8"/><circle cx="22" cy="9" r="1.6"/><circle cx="63" cy="48" r="1.3"/></g></svg>`;
 let focusGroup='All',sortBy='',direction=1,job='All';
 const isManager=()=>!shared||shared.role==='owner';
 const compactDate=()=>new Date(day+'T12:00:00Z').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'});
 function render(){
+  root.dataset.service=slot.toLowerCase();
+  document.querySelector('meta[name="theme-color"]').content=slot==='Dinner'?'#17172a':'#183e35';
   const restoreSearch=document.activeElement===$('search')&&$('search')?[$('search').selectionStart,$('search').selectionEnd]:null;
   const s=report(),pending=s.pending.length;
   const workspace=shared?'Team · '+shared.role:unavailable?'Read only':mode==='demo'?'Demo kitchen':'My kitchen';
@@ -181,7 +252,7 @@ function render(){
   <div class="group">${['Lunch','Dinner'].map((t,i)=>btn('slot',icon(i?'moon':'sun')+t,t===slot?'selected':'',t)).join('')}</div></div>
   ${unavailable?'<div role="alert" class="notice">Storage unavailable. Read-only samples shown. Existing records are unchanged.</div>':''}
   ${shared?`<div class="notice wraptext">${shared.online?'Connected':'Offline · edits paused'} · ${shared.role} · Kitchen ${esc(shared.owner)} · Revision ${shared.head}${shared.rejected.length?' · Skipped invalid updates '+shared.rejected.join(', '):''}</div>`:''}
-  <div class="between title"><div><h1>${heading}</h1><p><span class="state ${pending?'warn':''}">${status}</span> · ${s.active.length} order${s.active.length===1?'':'s'} · ${routes(s.active).length} route${routes(s.active).length===1?'':'s'}</p></div>
+  <div class="between title"><div><h1>${heading}${slot==='Dinner'?moon:''}</h1><p><span class="state ${pending?'warn':''}">${status}</span> · ${s.active.length} order${s.active.length===1?'':'s'} · ${routes(s.active).length} route${routes(s.active).length===1?'':'s'}</p></div>
     <div class="row">${tab==='Board'&&isManager()?btn('inbox',icon('messages')+'Review messages')+btn('add',icon('add')+'New order','primary'):btn('print',icon('print')+'Print sheet')+(tab!=='Board'?btn('tab','Back to board','','Board'):'')}</div></div>
   ${pending?changeBox(s):''}
   <div class="layout">
@@ -190,12 +261,13 @@ function render(){
     <div class="tip"><h3>${shared?'Team workspace':mode==='demo'?'Try a late change':'On this device'}</h3><p>${shared?'Your team can read the full service history.':mode==='demo'?'Start prep, then load the sample in Review messages to see how the kitchen handles a swap.':'Your orders live in this browser. Export a backup before clearing its storage.'}</p>
     ${btn('workspace',(shared?'Team & account':mode==='demo'?'Open my kitchen':'Workspace & backup')+icon('arrow'),'plain')}</div></aside>
   </div>
-  <div class="between foot"><span>India Standard Time · ${shared?'Cloud kitchen':'Saved in this browser'}</span>${btn('guide','How it works','plain small')}</div><div class="print">${paper(s)}</div>`;
+  <div class="between foot"><span>IST · ${shared?'Cloud kitchen':'This browser'}</span><button type="button" class="plain small" id="motion" data-action="motion"></button>${btn('guide','How it works','plain small')}</div><div class="print">${paper(s)}</div>`;
+  syncMotion();
   if(tab==='Board'){
     drawRows();
     if(restoreSearch){$('search').focus({preventScroll:true});$('search').setSelectionRange(...restoreSearch)}
     $('search').oninput=e=>{query=e.target.value;drawRows()};
-    $('routes').onchange=e=>{area=e.target.value;drawRows()};
+    $('routes').onchange=e=>{area=e.target.value;drawRows();revealRows()};
   }
   $('date').onchange=e=>{if(e.target.value&&e.target.validity.valid)move(e.target.value)};
   $('date').onclick=e=>{try{e.target.showPicker()}catch{}};
@@ -244,7 +316,7 @@ function drawRows(){
   if(sortBy)rows.sort((a,b)=>direction*(typeof value(a)==='number'?value(a)-value(b):value(a).localeCompare(value(b))));
   const caption=boxes(rows.reduce((a,p)=>a+p.qty,0))+' · '+rupees(rows.reduce((a,p)=>a+p.qty*p.price,0));
   $('list').innerHTML=rows.length?`<table><thead><tr>${[['name','Customer'],['route','Area'],['meal','Meal'],['qty','Qty'],['amount','Amount']].map(([id,label])=>`<th scope="col" aria-sort="${sortBy===id?direction===1?'ascending':'descending':'none'}">${btn('sort',label+(sortBy===id?direction===1?' ↑':' ↓':icon('sort')),'',id)}</th>`).join('')}<th aria-label="Actions"></th></tr></thead><tbody>`+
-  rows.map(p=>`<tr class="${p.qty?'':'off'}">
+  rows.map(p=>`<tr data-order="${esc(p.id)}" class="${p.qty?'':'off'}">
     <td><b>${esc(p.name)}</b>${p.changed&&p.qty?'<small class="modified">Edited</small>':p.start!==p.end?'<span class="recurs" title="Repeating order" aria-label="Repeating order">'+icon('repeat')+'</span>':''}
     ${p.note&&p.qty?'<small class="instruction">'+icon('note')+esc(p.note)+'</small>':''}</td>
     <td>${esc(p.route)}</td><td>${p.qty?food(p):'<em>Skipped</em>'}</td>
@@ -289,7 +361,7 @@ function dispatch(s){
   return `<section class="box"><div class="jobs">${Object.keys(jobs).map(k=>btn('job',k+` <span>${s.active.filter(jobs[k]).length}</span>`,job===k?'selected':'',k)).join('')}</div><div class="pad"><h2>Delivery routes</h2><p class="sub">${!s.r.base?'Start prep to unlock packing.':s.pending.length?'Confirm the changes before continuing.':'Mark each handoff, then record collection. Prices stay fixed for any meal swaps.'}</p></div>
   ${!visible.length?'<div class="empty">No orders in this queue.</div>':routes(visible).map(route=>{
     const rows=visible.filter(p=>p.route===route);
-    return `<div class="between route"><span>${esc(route)}</span><span>${boxes(rows.reduce((n,p)=>n+p.qty,0))}</span></div>`+rows.map(p=>`<div class="between packrow"><div class="wraptext"><b>${esc(p.name)}</b> · ${p.qty} × ${p.meal}<small>${esc(p.note)} ${rupees(p.qty*p.price)} · ${p.paid?'Collected':['To pack','Packed','Delivered'][p.stage]}</small></div><div class="actions">
+    return `<div class="between route"><span>${esc(route)}</span><span>${boxes(rows.reduce((n,p)=>n+p.qty,0))}</span></div>`+rows.map(p=>`<div class="between packrow" data-order="${esc(p.id)}"><div class="wraptext"><b>${esc(p.name)}</b> · ${p.qty} × ${p.meal}<small>${esc(p.note)} ${rupees(p.qty*p.price)} · ${p.paid?'Collected':['To pack','Packed','Delivered'][p.stage]}</small></div><div class="actions">
     ${p.stage&&!p.paid?btn('backstage','Undo','small plain',p.id):''}
     ${p.stage===2?btn('pay',p.paid?'Reverse payment':'Collect '+rupees(p.qty*p.price),p.paid?'small':'small green',p.id):s.r.base&&!s.pending.length?btn('forward',p.stage?'Deliver':'Pack',p.stage?'small primary':'small blue',p.id):''}</div></div>`).join('');
   }).join('')}</section>`;
@@ -312,6 +384,7 @@ function modal(title,html,label,fn){
   dialog.innerHTML=`<div class="between modalhead"><h2 id="heading">${esc(title)}</h2>${btn('close',icon('close'),'small plain','','Close')}</div><form id="form">${html}<div class="err" id="error" role="alert"></div>${label?`<button class="primary" type="submit">${esc(label)}</button>`:''}</form>`;
   $('form').onsubmit=async e=>{e.preventDefault();const data=new FormData(e.target);try{await fn?.(Object.fromEntries(data),data)}catch(err){fail(err)}};
   if(!dialog.open)dialog.showModal();
+  animate(dialog,[{opacity:.6,transform:'translateY(14px)'},{opacity:1,transform:'none'}],210);
 }
 const fail=err=>dialog.open?$('error').textContent=err.message:notify(err.message);
 async function write(actions,after){
@@ -321,7 +394,7 @@ async function write(actions,after){
     const session=connection;
     await session.write(db,key(),actions);
     if(session!==connection)return;
-    dialog.close();resetFilters();if(after)after();render();notify('Saved to team kitchen');return;
+    dialog.close();resetFilters();if(after)after();render();acknowledge(actions);notify('Saved to team kitchen');return;
   }
   const keyAtClick=key(),old=db,ns=getKey();
   const save=()=>{
@@ -332,7 +405,7 @@ async function write(actions,after){
     db=next;
   };
   if(navigator.locks)await navigator.locks.request(ns,save);else save();
-  dialog.close();resetFilters();if(after)after();render();notify(actions.length===1?db.events.at(-1).text:'Saved '+actions.length+' changes');
+  dialog.close();resetFilters();if(after)after();render();acknowledge(actions);notify(actions.length===1?db.events.at(-1).text:'Saved '+actions.length+' changes');
 }
 const commit=(a,fn)=>write([a],fn);
 const serviceTag=()=>`<p>${slot} · ${nice(day)} · ${day.slice(0,4)}</p>`;
@@ -387,7 +460,7 @@ function speak(){
 dialog.onclose=()=>recognition?.abort();
 
 function inbox(value=''){
-  const sample='Asha Patil: skip\nDiya Jain: make it 4\nKabir Shah: kal nahi';
+  const sample=slot==='Dinner'?'Asha Patil: skip\nKabir Shah: make it 5\nRohan Desai: kal nahi':'Asha Patil: skip\nDiya Jain: make it 4\nKabir Shah: kal nahi';
   modal('Review messages',serviceTag()+`<p>Paste one change per line as <b>Name: request</b>. These apply to this service only. Remove date words after checking them. The matcher runs locally.</p>
   <textarea name="lines" id="lines" aria-label="Messages" required maxlength="3000" placeholder="${esc(sample)}">${esc(value)}</textarea>
   ${!shared&&mode==='demo'?btn('sample','Load sample','small blue'):''}<small>Examples: skip · send 3 boxes · जैन चाहिए · दोन नाही. Uncertain phrases stay out of the batch.</small>`,'Preview changes',v=>{
@@ -483,14 +556,18 @@ async function routeAction(a,id){
     case 'remove':return modal('Revoke access?',`<p class="wraptext">Remove ${esc(id)} from your kitchen?</p>`,'Revoke access',async()=>{await cloud.grant(id,null);await members()});
     case 'leave':return leave();
     case 'close':if(connection&&!shared)return leave();dialog.close();dialog.innerHTML='';return;
-    case 'tab':tab=id;render();return window.scrollTo(0,0);
-    case 'slot':slot=id;return move(day);
+    case 'motion':
+      quiet=!quiet;
+      try{localStorage.setItem(prefix+'quiet',String(quiet))}catch{}
+      return syncMotion();
+    case 'tab':tab=id;render();enterService(false);return window.scrollTo(0,0);
+    case 'slot':return selectService(id);
     case 'today':return move(indiaToday());
     case 'prev':case 'next':return move(dayAfterN(day,a==='prev'?-1:1));
-    case 'focus':focusGroup=id;drawRows();$('segments').querySelector('.selected').focus({preventScroll:true});return;
+    case 'focus':focusGroup=id;drawRows();revealRows();$('segments').querySelector('.selected').focus({preventScroll:true});return;
     case 'sort':
-      direction=sortBy===id?-direction:1;sortBy=id;drawRows();$('list').querySelector('th[aria-sort]:not([aria-sort="none"]) button').focus({preventScroll:true});return;
-    case 'job':job=id;render();document.querySelector('.jobs .selected').focus({preventScroll:true});return;
+      direction=sortBy===id?-direction:1;sortBy=id;drawRows();revealRows();$('list').querySelector('th[aria-sort]:not([aria-sort="none"]) button').focus({preventScroll:true});return;
+    case 'job':job=id;render();revealRows();document.querySelector('.jobs .selected').focus({preventScroll:true});return;
     case 'clear':return move(day);
     case 'add':return add();
     case 'edit':return edit(p);

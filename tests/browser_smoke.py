@@ -35,7 +35,37 @@ with sync_playwright() as pw:
             p.locator('[data-action=sort][data-id=qty]').click()
             assert p.locator('tbody tr:first-child td:nth-child(4)').inner_text()=='1'
         hit('Dinner')
+        p.wait_for_timeout(750)
+        shot('dinner')
+        assert p.locator('html').get_attribute('data-service')=='dinner'
+        assert p.locator('tbody tr').count()==6
+        hit('Review messages')
+        hit('Load sample')
+        hit('Preview changes')
+        assert p.locator('dialog input[type=checkbox]').count()==2
+        for el in p.locator('dialog input[type=checkbox]').all():el.check()
+        assert '13 → 13' in p.locator('#impact').inner_text()
+        hit('Close')
+        hit('Kitchen')
+        assert p.locator('.moonrise').is_visible()
+        hit('Board')
+        hit('New order')
+        p.wait_for_timeout(260)
+        shot('nightdialog')
+        hit('Close')
+        hit('Motion on')
+        assert p.locator('html').get_attribute('data-motion')=='off'
         hit('Lunch')
+        p.locator('html[data-service=lunch]').wait_for(state='attached')
+        hit('Motion off')
+        p.emulate_media(reduced_motion='reduce')
+        p.locator('html[data-motion=off]').wait_for(state='attached')
+        hit('Dinner')
+        assert p.evaluate('document.getAnimations().length')==0
+        hit('Lunch')
+        p.emulate_media(reduced_motion='no-preference')
+        p.locator('html[data-motion=on]').wait_for(state='attached')
+        p.evaluate('window.scrollTo(0,0)')
         hit('Start prep')
         hit('Start prep')
         hit('Board')

@@ -6,6 +6,14 @@ DabbaBolo is a kitchen board with local and optional team workspaces for a home 
 
 ![DabbaBolo lunch service with 12 orders, 24 planned boxes and eight spaces left](docs/kitchen.png)
 
+## Two services, two palettes
+
+Switch from Lunch to Dinner for the evening board. The palette follows the selected service across prep, dispatch, activity and dialogs. It never changes automatically by clock time. The motion button in the footer saves a local preference, and system reduced motion takes precedence.
+
+![Dinner service with six orders and thirteen boxes](docs/dinner.png)
+
+[Phone layout at dinner](docs/dinner-mobile.png)
+
 ## Work through a service
 
 - **Board** — Press `/` to search names, areas, meals or notes. Combine an area and an order filter to see the matching box count and value. Sort by a column heading on desktop.
