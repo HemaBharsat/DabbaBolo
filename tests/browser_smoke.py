@@ -6,7 +6,7 @@ with sync_playwright() as pw:
     b=pw.chromium.launch(channel='chrome',headless=True)
     for w,h in [(1380,950),(390,844)]:
         p=b.new_page(viewport=dict(width=w,height=h))
-        p.set_default_timeout(2600)
+        p.set_default_timeout(6500)
         errors=[]
         p.on('pageerror',lambda err: errors.append(str(err)))
         if url.startswith("http"):
@@ -23,6 +23,49 @@ with sync_playwright() as pw:
             assert p.evaluate('document.documentElement.scrollWidth <= innerWidth')
         def hit(n):p.get_by_role('button',name=n,exact=True).last.click()
         shot('board')
+        if w<=640: assert p.locator('#search').bounding_box()['y']<h-85
+        p.locator('[data-action=focus][data-id=Instructions]').click()
+        assert p.locator('tbody tr').count()==5
+        p.locator('#routes').select_option(label='Kothrud')
+        assert p.locator('tbody tr').count()==3
+        assert '7 boxes' in p.locator('.tally').inner_text()
+        p.locator('#search').fill('no such order')
+        hit('Clear filters')
+        if w>640:
+            p.locator('[data-action=sort][data-id=qty]').click()
+            assert p.locator('tbody tr:first-child td:nth-child(4)').inner_text()=='1'
+        hit('Dinner')
+        p.wait_for_timeout(750)
+        shot('dinner')
+        assert p.locator('html').get_attribute('data-service')=='dinner'
+        assert p.locator('tbody tr').count()==6
+        hit('Review messages')
+        hit('Load sample')
+        hit('Preview changes')
+        assert p.locator('dialog input[type=checkbox]').count()==2
+        for el in p.locator('dialog input[type=checkbox]').all():el.check()
+        assert '13 → 13' in p.locator('#impact').inner_text()
+        hit('Close')
+        hit('Kitchen')
+        assert p.locator('.moonrise').is_visible()
+        hit('Board')
+        hit('New order')
+        p.wait_for_timeout(260)
+        shot('nightdialog')
+        hit('Close')
+        hit('Motion on')
+        assert p.locator('html').get_attribute('data-motion')=='off'
+        hit('Lunch')
+        p.locator('html[data-service=lunch]').wait_for(state='attached')
+        hit('Motion off')
+        p.emulate_media(reduced_motion='reduce')
+        p.locator('html[data-motion=off]').wait_for(state='attached')
+        hit('Dinner')
+        assert p.evaluate('document.getAnimations().length')==0
+        hit('Lunch')
+        p.emulate_media(reduced_motion='no-preference')
+        p.locator('html[data-motion=on]').wait_for(state='attached')
+        p.evaluate('window.scrollTo(0,0)')
         hit('Start prep')
         hit('Start prep')
         hit('Board')
@@ -35,13 +78,19 @@ with sync_playwright() as pw:
         hit('Apply selected changes')
         hit('Kitchen')
         shot('kitchen')
+        if w<=640:
+            p.locator('.mobileportions summary').first.click()
+            assert 'Jain' in p.locator('.mobileportions details').first.inner_text()
         hit('Review adjustments')
         batches=p.locator('dialog').inner_text()
         assert '4 pcs' in batches and '6 pcs' in batches and '160 g' in batches
         hit('Kitchen has adjusted')
         hit('Dispatch')
         p.get_by_role('button',name='Pack',exact=True).first.click()
+        p.locator('[data-action=job][data-id="To deliver"]').click()
+        assert p.locator('.packrow').count()==1
         hit('Deliver')
+        p.locator('[data-action=job][data-id="To collect"]').click()
         p.locator('button[data-action=pay]').first.click()
         hit('Mark received')
         p.reload()
