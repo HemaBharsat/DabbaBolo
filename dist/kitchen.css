@@ -219,3 +219,9 @@ dialog{margin:auto 0 0;width:100%;max-width:none;border-radius:18px 18px 0 0}.mo
 @keyframes glimmer{from{opacity:.38}to{opacity:1}}
 @keyframes light-beam{from{opacity:.14}to{opacity:.35}}
 [data-motion=off] *,[data-motion=off] *::before,[data-motion=off] *::after{transition:none!important;animation:none!important}
+
+@media(max-width:370px){
+  #segments,.jobs{gap:12px;justify-content:space-between;padding-inline:9px}
+  #segments button,.jobs button{flex-shrink:0}
+  #segments button:not(.selected) span,.jobs button:not(.selected) span{display:none}
+}
