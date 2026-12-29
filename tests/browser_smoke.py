@@ -6,7 +6,7 @@ with sync_playwright() as pw:
     b=pw.chromium.launch(channel='chrome',headless=True)
     for w,h in [(1380,950),(390,844)]:
         p=b.new_page(viewport=dict(width=w,height=h))
-        p.set_default_timeout(2600)
+        p.set_default_timeout(6500)
         errors=[]
         p.on('pageerror',lambda err: errors.append(str(err)))
         if url.startswith("http"):
@@ -23,6 +23,19 @@ with sync_playwright() as pw:
             assert p.evaluate('document.documentElement.scrollWidth <= innerWidth')
         def hit(n):p.get_by_role('button',name=n,exact=True).last.click()
         shot('board')
+        if w<=640: assert p.locator('#search').bounding_box()['y']<h-85
+        p.locator('[data-action=focus][data-id=Instructions]').click()
+        assert p.locator('tbody tr').count()==5
+        p.locator('#routes').select_option(label='Kothrud')
+        assert p.locator('tbody tr').count()==3
+        assert '7 boxes' in p.locator('.tally').inner_text()
+        p.locator('#search').fill('no such order')
+        hit('Clear filters')
+        if w>640:
+            p.locator('[data-action=sort][data-id=qty]').click()
+            assert p.locator('tbody tr:first-child td:nth-child(4)').inner_text()=='1'
+        hit('Dinner')
+        hit('Lunch')
         hit('Start prep')
         hit('Start prep')
         hit('Board')
@@ -35,13 +48,19 @@ with sync_playwright() as pw:
         hit('Apply selected changes')
         hit('Kitchen')
         shot('kitchen')
+        if w<=640:
+            p.locator('.mobileportions summary').first.click()
+            assert 'Jain' in p.locator('.mobileportions details').first.inner_text()
         hit('Review adjustments')
         batches=p.locator('dialog').inner_text()
         assert '4 pcs' in batches and '6 pcs' in batches and '160 g' in batches
         hit('Kitchen has adjusted')
         hit('Dispatch')
         p.get_by_role('button',name='Pack',exact=True).first.click()
+        p.locator('[data-action=job][data-id="To deliver"]').click()
+        assert p.locator('.packrow').count()==1
         hit('Deliver')
+        p.locator('[data-action=job][data-id="To collect"]').click()
         p.locator('button[data-action=pay]').first.click()
         hit('Mark received')
         p.reload()

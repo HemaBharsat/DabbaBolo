@@ -6,6 +6,15 @@ DabbaBolo is a kitchen board with local and optional team workspaces for a home 
 
 ![DabbaBolo lunch service with 12 orders, 24 planned boxes and eight spaces left](docs/kitchen.png)
 
+## Work through a service
+
+- **Board** — Press `/` to search names, areas, meals or notes. Combine an area and an order filter to see the matching box count and value. Sort by a column heading on desktop.
+- **Kitchen** — Compare ingredients across meal types. On a phone, expand an ingredient for its breakdown. Check packing notes separately.
+- **Dispatch** — Filter to orders waiting for packing, handoff or collection. Printing includes the full service.
+- **Activity** — Review changes for the selected meal and date.
+
+[Phone layout](docs/mobile.png)
+
 ## Team access
 
 Choose **Sign in** to use an independent cloud workspace with verified accounts, role-based updates and live synchronization. Requires [Firebase Spark configuration](docs/TEAM.md). The local demo works without registration or Firebase.

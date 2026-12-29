@@ -16,14 +16,38 @@ const paths={
  print:'M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6z',close:'M6 6l12 12M6 18 18 6',check:'M4 12l5 5L20 6',arrow:'M4 12h16m-7-7 7 7-7 7',mic:'M9 6a3 3 0 1 1 6 0v6a3 3 0 1 1-6 0zM5 11a7 7 0 0 0 14 0m-7 7v4'
 };
 const icon=n=>`<svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="${paths[n]}"/></svg>`;
-const art=`<svg class="art" aria-hidden="true" viewBox="0 0 190 184"><defs>
-<linearGradient id="steel"><stop stop-color="#93abed"/><stop offset=".24" stop-color="#f7fbff"/><stop offset=".5" stop-color="#c3d6ff"/><stop offset=".76" stop-color="#7d98e2"/><stop offset="1" stop-color="#c7deff"/></linearGradient>
-<linearGradient id="cap"><stop stop-color="#f8ffbb"/><stop offset="1" stop-color="#bde859"/></linearGradient></defs>
-<path d="M20 55q4 15 12 16-12 2-12 15-2-14-12-15 11-1 12-16M156 13q1 10 9 11-9 1-9 11-2-10-10-11 9-2 10-11" fill="#e7ff9f"/>
-<g transform="translate(6 -3) rotate(10 96 96)" stroke="#142f99" stroke-width="2.5"><ellipse cx="102" cy="157" rx="55" ry="11" fill="#1836b1" opacity=".5" stroke="none"/>
-${[116,87,58].map((y,i)=>`<g transform="translate(0 ${y})"><path d="M41 0v21c0 26 108 26 108 0V0" fill="url(#steel)"/><ellipse cx="95" cy="0" rx="54" ry="17" fill="${i===2?'url(#cap)':'#7396ec'}"/><path d="M47 18q4 8 24 11" stroke="white" fill="none" opacity=".8"/></g>`).join('')}
-<ellipse cx="95" cy="55" rx="43" ry="12" fill="url(#cap)"/><path d="M71 54V35q0-11 11-11h26q11 0 11 11v19h-8V36q0-4-5-4H84q-5 0-5 4v18Z" fill="url(#steel)"/>
-<path d="M116 74v82l10-3V72Z" fill="#c8e86a"/><rect x="113" y="97" width="16" height="23" rx="4" fill="#ebff94"/><path d="M118 105h6M118 110h6"/></g></svg>`;
+// Original line illustrations. All shapes inherit the service palette.
+Object.assign(paths,{
+  search:'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Zm-2 5 6 6',
+  date:'M4 5h16v16H4zM4 10h16M8 3v4m8-4v4M8 14h1m3 0h1m3 0h1m-9 3h1m3 0h1',
+  shop:'M3 10l2-6h14l2 6q-3 4-6 0-3 4-6 0-3 4-6 0M5 13v7h14v-7M9 20v-5h5v5',
+  help:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM9 9a3 3 0 1 1 5 2.2Q12 13 12 14m0 3v.2',
+  repeat:'M4 10V7h15m-3-3 3 3-3 3M20 14v3H5m3 3-3-3 3-3',
+  note:'M4 3h16v12l-6 6H4ZM14 21v-6h6M8 8h8m-8 4h5',
+  pin:'M19 10q0 5-7 11-7-6-7-11a7 7 0 1 1 14 0ZM14.5 10a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0Z',
+  filter:'M3 6h5m4 0h9M3 17h10m4 0h4M8 4h4v4H8zM13 15h4v4h-4z',
+  login:'M15 4h5v16h-5M3 12h12m-5-5 5 5-5 5',
+  sort:'M7 20V4L3 8m14-4v16l4-4'
+});
+$('drawing').innerHTML=`<svg viewBox="0 0 230 170" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round">
+<g opacity=".54"><circle cx="157" cy="64" r="33" stroke-dasharray="1 3"/>
+<path d="M0 129V73h35v55M0 68h38l-8-8H6zM18 59V43l12 4-12 4M35 127V89h27V72h18v56m0-22h15V94h27v33M122 127V85h29v42m0-29h17v29M163 98V78h37v49M169 77q-1-13 13-21 14 9 13 21M182 56V45m18 81V62h30M213 62V50h17M0 127h230M90 44q7-3 11 3 5-8 12-6M54 30q5-3 9 2 3-6 9-5"/>
+${[9,23,45,66,105,133,174,187,209,222].map((x,i)=>`<path d="M${x} ${[94,94,107,91,113,105,96,96,88,88][i]}v-8q3-6 6 0v8z"/>`).join('')}</g>
+<g stroke-width="2" fill="#183e35"><path d="M19 138h191M4 138h7m169 7h21M53 146h57"/>
+${[74,154].map(x=>`<circle cx="${x}" cy="125" r="13"/><circle cx="${x}" cy="125" r="7"/>`).join('')}
+<path d="M50 122q3-25 17-27h28l10 23h18l13-23-9-16 8-3q14 17 12 34l-17 17H94v-5zM138 115q20-17 34 5h-35zM125 75q12-6 19-3v10l-14 1zM121 74h-9m17-2-6-12"/>
+<ellipse cx="120" cy="58" rx="5" ry="3"/><rect x="61" y="88" width="41" height="8" rx="4"/>
+<rect x="39" y="61" width="34" height="32" rx="4"/><path d="M39 71h34M39 82h34M51 61v-5h10v5m-5 0v32m-40 11h24m-13 8h9M65 108h13m-13 5h10"/>
+</g></svg>`;
+const art=`<svg class="art" viewBox="0 0 150 140" aria-hidden="true" fill="none" stroke="#563c14" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+<defs><pattern id="hatch" width="3" height="3" patternUnits="userSpaceOnUse"><path d="M0 3 3 0" stroke-width=".75"/></pattern></defs>
+<ellipse cx="80" cy="121" rx="56" ry="6" fill="url(#hatch)" stroke="none"/>
+<g transform="rotate(8 80 75)"><path d="M36 34v70c0 21 83 21 83 0V34" fill="#ffe6a0"/>
+${[39,62,85].map(y=>`<g transform="translate(0 ${y})"><path d="M38 0q2 9 16 10v20q-13-3-16-9zm57 10 20-7v21q-9 8-20 8z" fill="url(#hatch)" stroke="none"/><path d="M34 0c4 17 84 17 87 0v4c-4 17-83 17-87 0z" fill="#f7b943"/><path d="M60 20v9m4-10v11m7-5v5" stroke-width=".85"/></g>`).join('')}
+<ellipse cx="77.5" cy="38" rx="43.5" ry="13" fill="#ffdb79"/><ellipse cx="77.5" cy="38" rx="35" ry="9" fill="#ffe5a0"/>
+<path d="M57 38V20q0-8 8-8h25q8 0 8 8v18h-6V21q0-3-4-3H67q-4 0-4 3v17zM86 53h9v63h-9z" fill="#f7b943"/>
+<rect x="83" y="69" width="15" height="24" rx="3" fill="#ffe6a0"/><path d="M87 74h7v9h-7zM88 88h5M42 108q10 6 29 6"/>
+</g><path d="M9 54h13m-8-10 10 5m-3-13 7 8M128 94q13-8 11-19-11 5-11 19Zm-3 10q9-9 19-4-8 8-19 4Z"/></svg>`;
 const btn=(a,label,cls='',id='',title='')=>shared&&shared.role!=='owner'&&(
   ['add','edit','cap','recipe','pay','backstage','inbox','import','voice','restore','stop'].includes(a)||
   shared.role==='delivery'&&['lock','review'].includes(a)||
@@ -134,56 +158,101 @@ async function members(){
 }
 
 load();
+const boxes=n=>n+(n===1?' box':' boxes');
+let focusGroup='All',sortBy='',direction=1,job='All';
+const isManager=()=>!shared||shared.role==='owner';
+const compactDate=()=>new Date(day+'T12:00:00Z').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'});
 function render(){
-  const s=report();
-  $('workspace').innerHTML=(shared?'Team · '+shared.role:unavailable?'Read only':mode==='demo'?'Demo kitchen':'My kitchen')+icon('down');
+  const restoreSearch=document.activeElement===$('search')&&$('search')?[$('search').selectionStart,$('search').selectionEnd]:null;
+  const s=report(),pending=s.pending.length;
+  const workspace=shared?'Team · '+shared.role:unavailable?'Read only':mode==='demo'?'Demo kitchen':'My kitchen';
+  $('workspace').innerHTML=icon('shop')+esc(workspace)+icon('down');
   $('workspace').dataset.action=shared?'account':'workspace';
-  $('access').innerHTML=shared||location.protocol==='file:'?'':btn('account',cloud?.current()?'Account':'Sign in','small blue');
-  $('nav').innerHTML=['Board','Kitchen','Dispatch','Activity'].map(t=>btn('tab',icon(t)+t,tab===t?'selected':'',t)).join('');
-  const heading=tab==='Board'?slot+' service':tab==='Kitchen'?'Kitchen prep':tab==='Dispatch'?'Pack & deliver':'Service history';
-  $('main').innerHTML=`${unavailable?'<div role="alert" class="notice">Storage unavailable. Read-only samples shown. Existing records have not been overwritten.</div>':''}
-    ${shared?`<div class="notice wraptext">${shared.online?'Connected':'Offline · edits paused'} · ${shared.role} · Kitchen ${esc(shared.owner)} · Revision ${shared.head}${shared.rejected.length?' · Skipped invalid updates '+shared.rejected.join(', '):''}</div>`:''}
-    <div class="between title"><div><h1>${heading}</h1><p>${nice(day)} · ${s.active.length} orders · ${s.count} boxes</p></div>
-    <div class="row">${tab==='Board'?btn('inbox',icon('messages')+'Review messages')+btn('add',icon('add')+'New order','primary'):btn('print',icon('print')+'Print sheet')+btn('tab','Back to board','primary','Board')}</div></div>
-    <div class="between tools"><div class="row"><div class="dates">${btn('prev',icon('back'),'','','Previous day')}<input id="date" aria-label="Service date" type="date" value="${day}" min="2000-01-01" max="2099-12-31">${btn('next',icon('next'),'','','Next day')}</div>${btn('today','Today',day===indiaToday()?'blue':'')}</div>
-    <div class="group">${['Lunch','Dinner'].map((t,i)=>btn('slot',icon(i?'moon':'sun')+t,t===slot?'selected':'',t)).join('')}</div></div>
-    <div class="layout"><div class="stack">${tab==='Board'?board(s):tab==='Kitchen'?kitchen(s):tab==='Dispatch'?dispatch(s):historyView()}</div>
-    <aside class="stack sidebar">${hero(s)}${s.pending.length?changeBox(s):''}${mixView(s)}
-    <div class="box pad gap"><h3>${shared?'Team workspace':mode==='demo'?'Exploring the demo?':'Your workspace'}</h3><p class="sub">${shared?'Your changes sync to this kitchen. Team members can read service history.':mode==='demo'?'Try a late swap. Start prep, then open Review messages and load the sample. Your own kitchen stays separate.':'Orders are saved on this device. Export your records before clearing browser storage.'}</p>
-    ${btn('workspace',shared?'Team & account':mode==='demo'?'Open my kitchen':'Workspace & backup','wide')}</div></aside></div>
-    <div class="between foot"><span>India Standard Time · ${shared?'Cloud kitchen':'Saved in this browser'}</span>${btn('guide','How it works','plain small')}</div><div class="print">${paper(s)}</div>`;
-  if(tab==='Board'){drawRows();$('search').oninput=e=>{query=e.target.value;drawRows()};$('routes').onchange=e=>{area=e.target.value;drawRows()}}
+  $('nav').innerHTML=['Board','Kitchen','Dispatch','Activity'].map(t=>btn('tab',icon(t)+t+(t==='Kitchen'&&pending?'<i class="alertdot"></i>':''),tab===t?'selected':'',t)).join('');
+  document.querySelector('nav .selected').setAttribute('aria-current','page');
+  $('support').innerHTML=btn('guide',icon('help')+'How it works','plain')+(location.protocol==='file:'||shared?'':btn('account',icon('login')+(cloud?.current()?'Account':'Sign in'),'signin'));
+  const heading={Board:slot+' service',Kitchen:'Kitchen prep',Dispatch:'Dispatch',Activity:'Service activity'}[tab];
+  const status=pending?'Prep changed':s.count&&s.count===s.delivered?'Delivered':s.r.base?'In prep':'Planning';
+  document.title=heading+' · DabbaBolo';
+  $('main').innerHTML=`<div class="toolbar between">
+  <div class="datebar"><div class="dates">${btn('prev',icon('back'),'','','Previous day')}
+  <label class="when">${icon('date')}<span>${compactDate()}${day.slice(0,4)!==indiaToday().slice(0,4)?' '+day.slice(0,4):''}</span><input id="date" aria-label="Service date" type="date" value="${day}" min="2000-01-01" max="2099-12-31"></label>${btn('next',icon('next'),'','','Next day')}</div>
+  ${btn('today','Today',day===indiaToday()?'today':'')}</div>
+  <div class="group">${['Lunch','Dinner'].map((t,i)=>btn('slot',icon(i?'moon':'sun')+t,t===slot?'selected':'',t)).join('')}</div></div>
+  ${unavailable?'<div role="alert" class="notice">Storage unavailable. Read-only samples shown. Existing records are unchanged.</div>':''}
+  ${shared?`<div class="notice wraptext">${shared.online?'Connected':'Offline · edits paused'} · ${shared.role} · Kitchen ${esc(shared.owner)} · Revision ${shared.head}${shared.rejected.length?' · Skipped invalid updates '+shared.rejected.join(', '):''}</div>`:''}
+  <div class="between title"><div><h1>${heading}</h1><p><span class="state ${pending?'warn':''}">${status}</span> · ${s.active.length} order${s.active.length===1?'':'s'} · ${routes(s.active).length} route${routes(s.active).length===1?'':'s'}</p></div>
+    <div class="row">${tab==='Board'&&isManager()?btn('inbox',icon('messages')+'Review messages')+btn('add',icon('add')+'New order','primary'):btn('print',icon('print')+'Print sheet')+(tab!=='Board'?btn('tab','Back to board','','Board'):'')}</div></div>
+  ${pending?changeBox(s):''}
+  <div class="layout">
+    <div class="stack content">${tab==='Board'?board(s):tab==='Kitchen'?kitchen(s):tab==='Dispatch'?dispatch(s):historyView()}</div>
+    <aside class="stack">${hero(s)}${mixView(s)}
+    <div class="tip"><h3>${shared?'Team workspace':mode==='demo'?'Try a late change':'On this device'}</h3><p>${shared?'Your team can read the full service history.':mode==='demo'?'Start prep, then load the sample in Review messages to see how the kitchen handles a swap.':'Your orders live in this browser. Export a backup before clearing its storage.'}</p>
+    ${btn('workspace',(shared?'Team & account':mode==='demo'?'Open my kitchen':'Workspace & backup')+icon('arrow'),'plain')}</div></aside>
+  </div>
+  <div class="between foot"><span>India Standard Time · ${shared?'Cloud kitchen':'Saved in this browser'}</span>${btn('guide','How it works','plain small')}</div><div class="print">${paper(s)}</div>`;
+  if(tab==='Board'){
+    drawRows();
+    if(restoreSearch){$('search').focus({preventScroll:true});$('search').setSelectionRange(...restoreSearch)}
+    $('search').oninput=e=>{query=e.target.value;drawRows()};
+    $('routes').onchange=e=>{area=e.target.value;drawRows()};
+  }
   $('date').onchange=e=>{if(e.target.value&&e.target.validity.valid)move(e.target.value)};
+  $('date').onclick=e=>{try{e.target.showPicker()}catch{}};
+  document.querySelectorAll('[data-action="slot"],[data-action="job"]').forEach(b=>b.setAttribute('aria-pressed',b.classList.contains('selected')));
 }
 function hero(s){
-  const {count,r,packed,delivered}=s;
-  const label=!count&&!r.base?'Add an order':!r.base?'Start prep':s.pending.length?'Review prep changes':tab==='Dispatch'?'Print packing list':tab==='Kitchen'?'Go to dispatch':'View kitchen';
-  const action=!count&&!r.base?'add':!r.base?'lock':s.pending.length?'review':tab==='Dispatch'?'print':'tab';
-  return `<section class="hero">${art}<div class="over">${r.base?'Prep started':'Planned boxes'}</div><div class="num">${count}<span> / ${r.cap}</span></div>
-  <small>${r.cap-count} spaces left</small><div class="meter"><i style="width:${100*count/r.cap}%"></i></div>
-  <div class="between"><div><small>Order value</small><b>${rupees(s.value)}</b></div><div class="split"></div><div><small>To collect</small><b>${rupees(s.due)}</b></div></div>
-  ${btn(action,label+icon('arrow'),'wide lime',tab==='Kitchen'?'Dispatch':'Kitchen')}</section>`;
+  const {count,r}=s,progress=r.base?s.delivered:count,limit=r.base?count:r.cap;
+  const cta=!count&&!r.base?btn('add','Add first order','wide dark'):!r.base?btn('lock','Start prep'+icon('arrow'),'wide dark'):
+    s.pending.length?'':tab==='Dispatch'?btn('print','Print packing list'+icon('print'),'wide dark'):btn('tab',(tab==='Kitchen'?'Go to dispatch':'View kitchen')+icon('arrow'),'wide dark',tab==='Kitchen'?'Dispatch':'Kitchen');
+  return `<section class="ticket"><div class="ticketbody">${art}
+    <div class="kicker">${r.base?'Delivered':'Planned boxes'}</div>
+    <div class="big">${progress}<span> / ${limit}</span></div>
+    <div class="meter"><i style="width:${limit?100*progress/limit:0}%"></i></div>
+    <div class="capacity">${r.base?s.packed+' packed · '+(count-s.packed)+' to pack':count===limit?'At capacity':boxes(limit-count)+' available'}</div>
+    </div>${cta}</section>`;
 }
-const diffList=items=>items.map(x=>`<div class="between"><span class="wraptext">${x.meal}${x.note?' · '+esc(x.note):''}</span><strong>${x.qty>0?'+' : ''}${x.qty}</strong></div>`).join('');
-const changeBox=s=>`<div class="notice urgent"><h3>Prep changed</h3>${diffList(s.pending)}${btn('review','Review adjustments','wide')}</div>`;
-const mixView=s=>`<section class="box pad"><div class="between"><h2>Meal mix</h2>${btn('cap','Capacity','small')}</div>${meals.map((m,i)=>`<div class="line"><span class="row"><span class="pill m${i}"><i class="dot"></i>${m}</span></span><b>${s.mix[i]}</b></div>`).join('')}<div class="line"><span>With instructions</span><b>${s.active.filter(x=>x.note).length} orders</b></div></section>`;
-const metrics=s=>`<div class="metrics">${[['Scheduled',s.count],['Packed',s.packed],['Delivered',s.delivered]].map(([n,v])=>`<div><small>${n}</small><strong>${v}</strong></div>`).join('')}</div>`;
-const person=p=>`<div class="person"><span class="avatar a${p.name.codePointAt(0)%4}">${esc(p.name.split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase())}</span><div><b>${esc(p.name)}</b><small>${esc(p.route)}${p.changed?' · Edited':p.start!==p.end?' · Repeat':''}</small></div></div>`;
-const food=p=>`<span class="pill m${meals.indexOf(p.meal)}">${p.meal}</span>`;
+const diffList=items=>items.map(x=>`<div class="between change"><span class="wraptext">${x.meal}${x.note?' · '+esc(x.note):''}</span><strong>${x.qty>0?'+' : ''}${x.qty}</strong></div>`).join('');
+const changeBox=s=>`<div class="notice urgent between" role="status"><div><h3>Packing paused</h3>${diffList(s.pending)}</div>${btn('review','Review adjustments','dark')||'Waiting for the kitchen'}</div>`;
+const mixView=s=>`<section class="box pad breakdown"><div class="between"><h2>Meal mix</h2>${btn('cap','Capacity','plain small')}</div>
+  <div class="blend">${s.mix.map((n,i)=>n?`<span class="m${i}" style="flex:${n}"></span>`:'').join('')}</div>
+  ${meals.map((m,i)=>`<div class="between"><span class="meal m${i}">${m}</span><b>${s.mix[i]}</b></div>`).join('')}
+  <hr><div class="between"><h2>Payments</h2></div>
+  <div class="between"><span>Order value</span><b>${rupees(s.value)}</b></div>
+  <div class="between"><span>Collected</span><b>${rupees(s.value-s.due)}</b></div>
+  <div class="between total"><b>To collect</b><b>${rupees(s.due)}</b></div></section>`;
+const food=p=>`<span class="meal m${meals.indexOf(p.meal)}">${p.meal}</span>`;
 const routes=rows=>[...new Set(rows.map(p=>p.route))].sort();
+const filters={
+  All:p=>true,Instructions:p=>p.qty&&p.note,Edited:p=>p.qty&&p.changed,Skipped:p=>!p.qty
+};
 function board(s){
   const opts=['All routes',...routes(s.rows)];
   if(!opts.includes(area))area=opts[0];
-  return `<section class="box">${metrics(s)}<div class="filters"><h2>Orders <span id="found" class="pill"></span></h2><div class="row"><input type="search" placeholder="Search orders" aria-label="Search orders" id="search" value="${esc(query)}"><select id="routes" aria-label="Delivery route">${opt(opts,area)}</select></div></div><div id="list"></div></section>`;
+  return `<section class="box ledger">
+    <div class="filters"><label class="finder">${icon('search')}<input type="search" placeholder="Search orders or notes" aria-label="Search orders" id="search" value="${esc(query)}"><kbd>/</kbd></label>
+    <label class="routechoice">${icon('filter')}<select id="routes" aria-label="Delivery route">${opt(opts,area)}</select></label></div>
+    <div id="segments"></div><div id="list"></div></section>`;
 }
 function drawRows(){
-  const s=report(),rows=s.rows.filter(p=>(area==='All routes'||p.route===area)&&[p.name,p.note,p.meal,p.route].join(' ').toLowerCase().includes(query.trim().toLowerCase()));
-  $('found').textContent=rows.length;
-  $('list').innerHTML=rows.length?`<div class="listrow hdr"><span>Customer</span><span>Meal</span><span>Qty</span><span>Amount</span><span></span></div>`+
-  rows.map(p=>`<div class="listrow ${!p.qty?'off':''}">${person(p)}<div class="food">${p.qty?food(p):'<span class="pill">Skipped</span>'}${p.note?'<small class="wraptext">'+esc(p.note)+'</small>':''}</div><span class="qty">${p.qty}</span><div class="price">${rupees(p.qty*p.price)}<small>${p.paid?'Paid':p.stage===2?'Delivered':p.stage?'Packed':''}</small></div><div class="right">${btn('edit',icon('edit'),'small plain',p.id,'Edit '+p.name)}</div></div>`).join(''):
-  `<div class="empty"><h2>${s.rows.length?'No matching orders':'Nothing scheduled yet'}</h2><p>${s.rows.length?'Try a different name or route.':'Add a single delivery or a repeating meal plan.'}</p>${btn(s.rows.length?'clear':'add',s.rows.length?'Clear filters':'New order','primary')}</div>`;
+  const s=report(),q=query.toLowerCase().trim();
+  const base=s.rows.filter(p=>(area==='All routes'||p.route===area)&&[p.name,p.note,p.meal,p.route].join(' ').toLowerCase().includes(q));
+  const rows=base.filter(filters[focusGroup]);
+  $('segments').innerHTML=Object.keys(filters).map(k=>btn('focus',k+(k==='All'?' orders':'')+` <span>${base.filter(filters[k]).length}</span>`,k===focusGroup?'selected':'',k)).join('');
+  $('segments').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===focusGroup));
+  const value=p=>sortBy==='amount'?p.price*p.qty:p[sortBy];
+  if(sortBy)rows.sort((a,b)=>direction*(typeof value(a)==='number'?value(a)-value(b):value(a).localeCompare(value(b))));
+  const caption=boxes(rows.reduce((a,p)=>a+p.qty,0))+' · '+rupees(rows.reduce((a,p)=>a+p.qty*p.price,0));
+  $('list').innerHTML=rows.length?`<table><thead><tr>${[['name','Customer'],['route','Area'],['meal','Meal'],['qty','Qty'],['amount','Amount']].map(([id,label])=>`<th scope="col" aria-sort="${sortBy===id?direction===1?'ascending':'descending':'none'}">${btn('sort',label+(sortBy===id?direction===1?' ↑':' ↓':icon('sort')),'',id)}</th>`).join('')}<th aria-label="Actions"></th></tr></thead><tbody>`+
+  rows.map(p=>`<tr class="${p.qty?'':'off'}">
+    <td><b>${esc(p.name)}</b>${p.changed&&p.qty?'<small class="modified">Edited</small>':p.start!==p.end?'<span class="recurs" title="Repeating order" aria-label="Repeating order">'+icon('repeat')+'</span>':''}
+    ${p.note&&p.qty?'<small class="instruction">'+icon('note')+esc(p.note)+'</small>':''}</td>
+    <td>${esc(p.route)}</td><td>${p.qty?food(p):'<em>Skipped</em>'}</td>
+    <td data-unit="${p.qty===1?'box':'boxes'}">${p.qty}</td><td>${rupees(p.qty*p.price)}<small>${p.paid?'Paid':p.stage===2?'Delivered':p.stage?'Packed':''}</small></td>
+    <td>${btn('edit',icon('edit'),'plain',p.id,'Edit '+p.name)}</td></tr>`).join('')+
+    `</tbody></table><div class="between tally"><span>${rows.length} of ${s.rows.length} orders</span><b>${caption}</b></div>`:
+    `<div class="empty"><h2>${s.rows.length?'No matching orders':'Nothing scheduled yet'}</h2><p>${s.rows.length?'Try another view or clear your filters.':isManager()?'Add a single delivery or a repeating meal plan.':'The kitchen owner can add orders here.'}</p>${btn(s.rows.length?'clear':'add',s.rows.length?'Clear filters':'New order','primary')}</div>`;
 }
-
 const defaults=[[2,3,2],[90,80,110],[130,120,140],[160,170,180]];
 const items=['Rotis','Dry rice','Dal (cooked)','Sabzi (cooked)'];
 function quantities(mix,recipe){
@@ -207,33 +276,39 @@ function kitchen(s){
   const notes=s.active.filter(x=>x.note);
   return `<section class="box pad"><div class="between"><h2>Batch quantities</h2>${btn('recipe','Edit portions','small')}</div>
   <p class="sub">${s.r.recipe?'Custom':'Example'} portions × current boxes. Check special instructions separately.</p>
-  ${ingredientList(s)}</section>
-  <section class="box pad"><h2>Special instructions · ${notes.length}</h2>${notes.map(p=>`<div class="line"><div class="wraptext"><b>${esc(p.note)}</b><small>${esc(p.name)} · ${esc(p.route)} · ${p.qty} boxes</small></div>${food(p)}</div>`).join('')||'<p class="sub">No notes for this service.</p>'}</section>
+  <div class="portiongrid"><div>Ingredient</div>${meals.map((m,i)=>`<div class="m${i}">${m}<small>${boxes(s.mix[i])}</small></div>`).join('')}<div>Total</div>
+  ${quantities(s.mix,s.r.recipe||defaults).map(([n,v],i)=>`<div>${n}</div>${meals.map((m,j)=>`<div>${(s.r.recipe||defaults)[i][j]*s.mix[j]}${i?' g':''}</div>`).join('')}<div>${v}</div>`).join('')}</div>
+  <div class="mobileportions">${quantities(s.mix,s.r.recipe||defaults).map(([name,total],i)=>`<details><summary>${name}<b>${total}</b>${icon('down')}</summary>
+  ${meals.map((m,j)=>`<div class="between"><span class="meal m${j}">${m} · ${boxes(s.mix[j])}</span><b>${(s.r.recipe||defaults)[i][j]*s.mix[j]} ${i?'g':'pcs'}</b></div>`).join('')}</details>`).join('')}</div></section>
+  <section class="box pad"><h2>Special instructions · ${notes.length}</h2>${notes.map(p=>`<div class="line"><div class="wraptext"><b>${esc(p.note)}</b><small>${esc(p.name)} · ${esc(p.route)} · ${boxes(p.qty)}</small></div>${food(p)}</div>`).join('')||'<p class="sub">No notes for this service.</p>'}</section>
   <div class="box pad gap"><h2>Changes since prep started</h2>${s.r.base?`<p>Initial count: ${s.r.base.reduce((n,x)=>n+x.qty,0)} · Current count: ${s.count}</p>${diffList(s.sinceLock)||'<p>Meal mix unchanged.</p>'}`:'<p>Start prep to record the kitchen’s first count. New instructions will appear as separate batches.</p>'}</div>`;
 }
 function dispatch(s){
-  return `<section class="box">${metrics(s)}<div class="pad"><h2>Delivery routes</h2><p class="sub">${!s.r.base?'Start prep to unlock packing.':s.pending.length?'Confirm the changes before continuing.':'Mark each handoff, then record collection. Prices stay fixed for any meal swaps.'}</p></div>
-  ${routes(s.active).map(route=>{
-    const rows=s.active.filter(p=>p.route===route);
-    return `<div class="between route"><span>${esc(route)}</span><span>${rows.reduce((n,p)=>n+p.qty,0)} boxes</span></div>`+rows.map(p=>`<div class="between packrow"><div class="wraptext"><b>${esc(p.name)}</b> · ${p.qty} × ${p.meal}<small>${esc(p.note)} ${rupees(p.qty*p.price)} · ${p.paid?'Collected':['To pack','Packed','Delivered'][p.stage]}</small></div><div class="actions">
+  const jobs={'All':p=>true,'To pack':p=>!p.stage,'To deliver':p=>p.stage===1,'To collect':p=>p.stage===2&&!p.paid};
+  const visible=s.active.filter(jobs[job]);
+  return `<section class="box"><div class="jobs">${Object.keys(jobs).map(k=>btn('job',k+` <span>${s.active.filter(jobs[k]).length}</span>`,job===k?'selected':'',k)).join('')}</div><div class="pad"><h2>Delivery routes</h2><p class="sub">${!s.r.base?'Start prep to unlock packing.':s.pending.length?'Confirm the changes before continuing.':'Mark each handoff, then record collection. Prices stay fixed for any meal swaps.'}</p></div>
+  ${!visible.length?'<div class="empty">No orders in this queue.</div>':routes(visible).map(route=>{
+    const rows=visible.filter(p=>p.route===route);
+    return `<div class="between route"><span>${esc(route)}</span><span>${boxes(rows.reduce((n,p)=>n+p.qty,0))}</span></div>`+rows.map(p=>`<div class="between packrow"><div class="wraptext"><b>${esc(p.name)}</b> · ${p.qty} × ${p.meal}<small>${esc(p.note)} ${rupees(p.qty*p.price)} · ${p.paid?'Collected':['To pack','Packed','Delivered'][p.stage]}</small></div><div class="actions">
     ${p.stage&&!p.paid?btn('backstage','Undo','small plain',p.id):''}
     ${p.stage===2?btn('pay',p.paid?'Reverse payment':'Collect '+rupees(p.qty*p.price),p.paid?'small':'small green',p.id):s.r.base&&!s.pending.length?btn('forward',p.stage?'Deliver':'Pack',p.stage?'small primary':'small blue',p.id):''}</div></div>`).join('');
   }).join('')}</section>`;
 }
 function historyView(){
   const entries=db.events.filter(x=>x.key===key()).reverse();
-  return `<section class="box pad"><h2>Activity · ${entries.length}</h2>${entries.map(e=>`<div class="line"><div class="wraptext">${esc(e.text)}<small>${e.actor?'By '+esc(e.actor)+' · ':''}${new Date(e.at).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'})} IST</small></div></div>`).join('')||'<p class="space">No changes recorded for this service.</p>'}</section>`;
+  return `<section class="box pad"><h2>Service log · ${entries.length}</h2>${entries.map(e=>`<div class="line"><div class="wraptext">${esc(e.text)}<small>${e.actor?'By '+esc(e.actor)+' · ':''}${new Date(e.at).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'})} IST</small></div></div>`).join('')||'<p class="space">No changes recorded for this service.</p>'}</section>`;
 }
 function paper(s){
-  return `<h1>DabbaBolo · ${slot}</h1><p>${day} · ${s.count} boxes · ${!shared&&mode==='demo'?'DEMO · ':''}${!s.r.base?'DRAFT':s.pending.length?'CHANGES PENDING':'PREP STARTED'} · Revision ${db.revision}</p>
+  return `<h1>DabbaBolo · ${slot}</h1><p>${day} · ${boxes(s.count)} · ${!shared&&mode==='demo'?'DEMO · ':''}${!s.r.base?'DRAFT':s.pending.length?'CHANGES PENDING':'PREP STARTED'} · Revision ${db.revision}</p>
   ${tab==='Activity'?historyView():`${tab==='Kitchen'?ingredientList(s)+diffList(s.pending):''}${routes(s.active).map(route=>`<h2 class="space">${esc(route)}</h2>${s.active.filter(p=>p.route===route).map(p=>`<section class="line"><div>${p.stage?'☑':'☐'} ${esc(p.name)} · ${p.qty} × ${p.meal}<small>${esc(p.note)}</small></div>${tab==='Kitchen'?'':p.paid?'Paid':rupees(p.qty*p.price)}</section>`).join('')}`).join('')}`}
   <p class="space">${s.pending.length?'Review changes before packing.':''}</p>`;
 }
 function move(d){
   if(d<'2000-01-01'||d>'2099-12-31')return;
-  day=d;query='';area='All routes';render();
+  day=d;query='';area='All routes';focusGroup='All';job='All';render();
 }
 function modal(title,html,label,fn){
+  dialog.scrollTop=0;
   dialog.innerHTML=`<div class="between modalhead"><h2 id="heading">${esc(title)}</h2>${btn('close',icon('close'),'small plain','','Close')}</div><form id="form">${html}<div class="err" id="error" role="alert"></div>${label?`<button class="primary" type="submit">${esc(label)}</button>`:''}</form>`;
   $('form').onsubmit=async e=>{e.preventDefault();const data=new FormData(e.target);try{await fn?.(Object.fromEntries(data),data)}catch(err){fail(err)}};
   if(!dialog.open)dialog.showModal();
@@ -241,11 +316,12 @@ function modal(title,html,label,fn){
 const fail=err=>dialog.open?$('error').textContent=err.message:notify(err.message);
 async function write(actions,after){
   if(unavailable)throw Error('Storage unavailable. Open in a browser with local storage.');
+  const resetFilters=()=>{if(actions.some(a=>a.type==='add')){focusGroup='All';query='';area='All routes'}};
   if(shared){
     const session=connection;
     await session.write(db,key(),actions);
     if(session!==connection)return;
-    dialog.close();if(after)after();render();notify('Saved to team kitchen');return;
+    dialog.close();resetFilters();if(after)after();render();notify('Saved to team kitchen');return;
   }
   const keyAtClick=key(),old=db,ns=getKey();
   const save=()=>{
@@ -256,7 +332,7 @@ async function write(actions,after){
     db=next;
   };
   if(navigator.locks)await navigator.locks.request(ns,save);else save();
-  dialog.close();if(after)after();render();notify(actions.length===1?db.events.at(-1).text:'Saved '+actions.length+' changes');
+  dialog.close();resetFilters();if(after)after();render();notify(actions.length===1?db.events.at(-1).text:'Saved '+actions.length+' changes');
 }
 const commit=(a,fn)=>write([a],fn);
 const serviceTag=()=>`<p>${slot} · ${nice(day)} · ${day.slice(0,4)}</p>`;
@@ -411,6 +487,10 @@ async function routeAction(a,id){
     case 'slot':slot=id;return move(day);
     case 'today':return move(indiaToday());
     case 'prev':case 'next':return move(dayAfterN(day,a==='prev'?-1:1));
+    case 'focus':focusGroup=id;drawRows();$('segments').querySelector('.selected').focus({preventScroll:true});return;
+    case 'sort':
+      direction=sortBy===id?-direction:1;sortBy=id;drawRows();$('list').querySelector('th[aria-sort]:not([aria-sort="none"]) button').focus({preventScroll:true});return;
+    case 'job':job=id;render();document.querySelector('.jobs .selected').focus({preventScroll:true});return;
     case 'clear':return move(day);
     case 'add':return add();
     case 'edit':return edit(p);
@@ -426,7 +506,7 @@ async function routeAction(a,id){
     case 'inbox':return inbox();
     case 'recipe':return portions(s);
     case 'cap':return modal('Service capacity',serviceTag()+field('cap','Maximum boxes',s.r.cap,'type="number" required min="1" max="999"'),'Update capacity',v=>commit({type:'cap',cap:+v.cap}));
-    case 'lock':return modal('Start kitchen prep?',serviceTag()+`<p>Record the original ${s.count} boxes and freeze portion sizes. Future edits will show the difference before packing continues.</p>${ingredientList(s)}`,'Start prep',()=>commit({type:'lock'},()=>{tab='Kitchen'}));
+    case 'lock':return modal('Start kitchen prep?',serviceTag()+`<p>Record the original ${boxes(s.count)} and freeze portion sizes. Future edits will show the difference before packing continues.</p>${ingredientList(s)}`,'Start prep',()=>commit({type:'lock'},()=>{tab='Kitchen'}));
     case 'review':return modal('Adjust kitchen batches',serviceTag()+`<p>Standard portions per batch. Check special instructions separately before packing.</p>${adjustments(s)}`,'Kitchen has adjusted',()=>commit({type:'ack'}));
     case 'forward':case 'backstage':return commit({type:'stage',id,stage:p.stage+(a==='forward'?1:-1)});
     case 'pay':return modal(p.paid?'Reverse collection?':'Confirm payment',`<p>${esc(p.name)} · ${day} · ${slot} · ${rupees(p.qty*p.price)}. This only changes the record. It does not move money.</p>`,p.paid?'Reverse collection':'Mark received',()=>commit({type:'pay',id,paid:!p.paid}));
@@ -442,11 +522,17 @@ async function routeAction(a,id){
       if(mode!=='demo')return;
       localStorage.removeItem(getKey());load();dialog.close();tab='Board';slot='Lunch';move(indiaToday());
     });
-    case 'guide':return modal('From order to delivery',`<p>1. Choose a date and service. Add a single order or a weekly schedule. Each service starts with capacity for 32 boxes. Edit capacity as needed.</p><p>2. Set portions in Kitchen. Start prep to save the first count. Review messages against this service and confirm each suggested change.</p><p>3. Adjust batches, check notes and acknowledge the difference. Pack by area, mark delivery and record full payment on Dispatch.</p><p>4. Review Activity and download a backup from the workspace menu. This is a single-device tool. Use one editing tab. Notes require human review for dietary needs.</p>`);
+    case 'guide':return modal('From order to delivery',`<p>1. Choose a date and service. Add a single order or a weekly schedule. Each service starts with capacity for 32 boxes. Edit capacity as needed.</p><p>2. Set portions in Kitchen. Start prep to save the first count. Review messages against this service and confirm each suggested change.</p><p>3. Adjust batches, check notes and acknowledge the difference. Pack by area, mark delivery and record full payment on Dispatch.</p><p>4. Review Activity and download a backup from the workspace menu. Local workspaces stay on this device. Sign in for a separate team kitchen. Use one editing tab. Notes require human review for dietary needs.</p>`);
   }
 }
 dialog.addEventListener('cancel',()=>{if(connection&&!shared)leave()});
+document.addEventListener('keydown',e=>{
+  if(dialog.open||e.ctrlKey||e.metaKey||e.altKey||e.target.matches('input,textarea,select'))return;
+  if(e.key==='/'&&$('search')){e.preventDefault();$('search').focus()}
+});
 document.addEventListener('click',e=>{
+  const row=e.target.closest('#list tbody tr');
+  if(row&&!e.target.closest('button')&&!window.getSelection().toString())return row.querySelector('button')?.click();
   const b=e.target.closest('[data-action]');
   if(b)routeAction(b.dataset.action,b.dataset.id).catch(fail);
 });
