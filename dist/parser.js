@@ -49,7 +49,9 @@ export function parseCommand(raw, draft = null, today = indiaToday()) {
   if (!text) return { type:'unknown', message:'Speak an order, or type it below.' };
   if (/^(confirm|save|save order|yes confirm|पक्का|सेव्ह|पुष्टी|हाँ|हो)$/.test(text)) return {type:'confirm'};
   if (/^(cancel|cancel order|रद्द|रद्द करा)$/.test(text)) return {type:'cancel'};
-  const tomorrow = /(?:^|[^\p{L}\p{M}])(?:tomorrow|udya|उद्या|कल|kal)(?![\p{L}\p{M}])/u.test(text);
+  const hasWord = word => new RegExp('(?:^|[^\\p{L}\\p{M}])(?:' + word + ')(?![\\p{L}\\p{M}])', 'u').test(text);
+  const ambiguous = hasWord('कल|kal');
+  const tomorrow = ambiguous || hasWord('tomorrow|udya|उद्या');
   const date = tomorrow ? dayAfter(today) : today;
   if (/(how many|total|किती|कितने|kitne|kiti|summary|cooking total)/u.test(text)) return {type:'summary',date};
   if (/(payment|paid|पैसे|पेमेंट|पैसा)/u.test(text) && /(\b(?:received|paid|completed|settled|done)\b|मिळाले|जमा|मिला|मिल गए|झाले|आले|mil gaye)/u.test(text) && !new RegExp(unit,'u').test(text)) {
@@ -84,11 +86,11 @@ export function parseCommand(raw, draft = null, today = indiaToday()) {
   const notes = /(without onion|no onion|bina kandyacha|बिना कांद्याचा|कांदा नको|बिना प्याज)/u.test(text)
     ? (/(one without|ek bina|एक बिना)/u.test(text) ? 'One tiffin without onion' : 'Without onion') : '';
   const meal = /(non[ -]?veg|chicken|चिकन|मांसाहारी)/u.test(text) ? 'Non-veg' : /(?:jain|जैन)/u.test(text) ? 'Jain' : 'Veg';
-  const slot = /(?:dinner|रात|रात्री|रात्रीचे|raat)/u.test(text) ? 'Dinner' : 'Lunch';
+  const slot = hasWord('dinner|रात|रात्री|रात्रीचे|raat') ? 'Dinner' : 'Lunch';
   const warnings = ['Check every field against what you said. Unrecognized instructions may need to be added manually.'];
-  if (!/(today|tomorrow|udya|aaj|आज|उद्या|कल|kal)/u.test(text)) warnings.push('No supported date heard; today is selected. Change it if needed.');
-  if (/(कल|kal)/u.test(text)) warnings.push('“Kal” can mean yesterday or tomorrow; tomorrow is selected. Please verify.');
-  if (!/(lunch|dinner|दुपार|रात|raat)/u.test(text)) warnings.push('Lunch selected by default.');
+  if (!tomorrow && !hasWord('today|aaj|आज')) warnings.push('No supported date heard; today is selected. Change it if needed.');
+  if (ambiguous) warnings.push('“Kal” can mean yesterday or tomorrow; tomorrow is selected. Please verify.');
+  if (!hasWord('lunch|dinner|दुपार|रात|रात्री|रात्रीचे|raat')) warnings.push('Lunch selected by default.');
   return {type:'order', order:{
     customer: customer ? customer.charAt(0).toUpperCase() + customer.slice(1) : '',
     quantity,price,date,meal,slot,notes,

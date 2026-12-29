@@ -1,0 +1,76 @@
+from playwright.sync_api import sync_playwright
+from pathlib import Path
+import sys
+url=sys.argv[1] if len(sys.argv)>1 else 'http://127.0.0.1:3257'
+with sync_playwright() as pw:
+    b=pw.chromium.launch(channel='chrome',headless=True)
+    for w,h in [(1380,950),(390,844)]:
+        p=b.new_page(viewport=dict(width=w,height=h))
+        p.set_default_timeout(2600)
+        errors=[]
+        p.on('pageerror',lambda err: errors.append(str(err)))
+        if url.startswith("http"):
+            def serve(route):
+                u=route.request.url[len(url):].strip("/") or "index.html"
+                f=Path("dist")/u
+                if f.is_file(): route.fulfill(path=f,content_type="application/javascript" if u.endswith(".js") else "text/css" if u.endswith(".css") else "image/svg+xml" if u.endswith(".svg") else "text/html")
+                else: route.fulfill(status=404)
+            p.route(url+"/**",serve)
+        p.goto(url)
+        p.wait_for_timeout(300)
+        def shot(n):
+            if '--screenshots' in sys.argv: p.screenshot(path=f'{n}{w}.png')
+            assert p.evaluate('document.documentElement.scrollWidth <= innerWidth')
+        def hit(n):p.get_by_role('button',name=n,exact=True).last.click()
+        shot('board')
+        hit('Start prep')
+        hit('Start prep')
+        hit('Board')
+        hit('Review messages')
+        hit('Load sample')
+        hit('Preview changes')
+        for el in p.locator('dialog input[type=checkbox]').all():el.check()
+        shot('batch')
+        assert '24 → 24' in p.locator('#impact').inner_text()
+        hit('Apply selected changes')
+        hit('Kitchen')
+        shot('kitchen')
+        hit('Review adjustments')
+        batches=p.locator('dialog').inner_text()
+        assert '4 pcs' in batches and '6 pcs' in batches and '160 g' in batches
+        hit('Kitchen has adjusted')
+        hit('Dispatch')
+        p.get_by_role('button',name='Pack',exact=True).first.click()
+        hit('Deliver')
+        p.locator('button[data-action=pay]').first.click()
+        hit('Mark received')
+        p.reload()
+        p.get_by_text('Paid',exact=True).first.wait_for()
+        hit('Demo kitchen')
+        with p.expect_download() as download:
+            p.locator('[data-action=export]').click()
+        backup=download.value.path().read_bytes()
+        p.locator('#file').set_input_files(dict(name='test.json',mimeType='application/json',buffer=backup))
+        hit('Check backup')
+        hit('Replace workspace')
+        p.get_by_text('Paid',exact=True).first.wait_for()
+        hit('Demo kitchen')
+        hit('Switch to my kitchen')
+        hit('New order')
+        p.locator('input[name=name]').fill('Leena')
+        p.locator('input[name=route]').fill('Central')
+        p.locator('#repeat').check()
+        hit('Save order')
+        hit('Next day')
+        hit('Edit Leena')
+        p.locator('input[name=qty]').fill('0')
+        hit('Apply change')
+        hit('Next day')
+        assert p.locator('#list').get_by_text('Leena',exact=True).is_visible()
+        if url.startswith('http'):
+            p.goto(url+'/classic.html')
+            p.locator('#transcript').wait_for(state='attached')
+        assert not errors,errors
+        print('Passed',w)
+        p.close()
+    b.close()

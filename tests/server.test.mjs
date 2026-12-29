@@ -7,7 +7,7 @@ async function request(url,method='GET'){
   return result;
 }
 test('main screen serves without configuration or keys',async()=>{
-  const res=await request('/');assert.equal(res.status,200);assert.ok(res.body.includes('Bolo. Order ho gaya.'));assert.match(res.headers['Content-Type'],/text\/html/);
+  const res=await request('/');assert.equal(res.status,200);assert.ok(res.body.includes('DabbaBolo · Kitchen'));assert.match(res.headers['Content-Type'],/text\/html/);
 });
 test('health route',async()=>{
   const res=await request('/health');assert.equal(res.status,200);assert.equal(JSON.parse(res.body).status,'ok');
