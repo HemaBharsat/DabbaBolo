@@ -1,4 +1,5 @@
 // Short illustrated tour. The board is already rendered behind the curtain.
+const pace=1.25;
 const steps=[
   ['Open for orders',1350],
   ['Taking orders',1500],
@@ -74,9 +75,10 @@ export function showIntro(replay=false){
   if(reduced.matches||document.documentElement.dataset.motion==='off'||document.querySelector('dialog[open]'))return;
   const stage=document.createElement('dialog');
   stage.className='firstRun';
+  stage.style.setProperty('--pace',pace);
   stage.setAttribute('aria-label','Welcome to DabbaBolo');
   stage.innerHTML=`<div class="backcloth"><div class="storyBrand">DabbaBolo</div>
-    <div class="storyFrame"></div><div class="reel" aria-hidden="true">${steps.slice(0,-1).map(()=>'<i></i>').join('')}</div></div>
+    <div class="storyFrame" role="img"></div><div class="reel" aria-hidden="true">${steps.slice(0,-1).map(()=>'<i></i>').join('')}</div></div>
     <div class="drape"></div><div class="drape right"></div>
     <button type="button" autofocus>Skip intro</button>`;
   document.body.append(stage);
@@ -96,11 +98,13 @@ export function showIntro(replay=false){
     if(index===steps.length-1){
       stage.classList.add('unveil');
     }else{
-      stage.querySelector('.storyFrame').innerHTML=illustration(index)+'<h2>'+label+'</h2>';
+      const frame=stage.querySelector('.storyFrame');
+      frame.setAttribute('aria-label',label);
+      frame.innerHTML=illustration(index);
       stage.querySelectorAll('i')[index].className='seen';
     }
     index++;
-    timer=setTimeout(index===steps.length?finish:advance,duration);
+    timer=setTimeout(index===steps.length?finish:advance,duration*pace);
   }
   advance();
 }

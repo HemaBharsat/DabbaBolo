@@ -343,30 +343,29 @@ dialog.firstRun::backdrop{background:transparent!important;backdrop-filter:none}
 .backcloth:before{top:0}.backcloth:after{bottom:0;transform:rotate(180deg)}
 .storyBrand{font:bold 23px Georgia,serif;letter-spacing:-1px;position:absolute;top:clamp(30px,6vh,80px);left:6vw}
 dialog.firstRun button{position:absolute;top:clamp(25px,5vh,74px);right:6vw;background:var(--sky)!important;color:inherit!important;border:1px solid currentColor!important;border-radius:40px;padding-inline:18px}
-.storyFrame{text-align:center}
-.storyFrame svg{width:min(82vw,74dvh,480px);display:block;margin:auto;animation:arrive .25s ease-out}
-.storyFrame h2{font:normal clamp(29px,5vw,54px) Georgia,serif;letter-spacing:-.045em;margin-top:3vh;animation:arrive .3s ease-out}
+
+.storyFrame svg{width:min(82vw,74dvh,480px);display:block;margin:auto;animation:arrive calc(.25s * var(--pace,1)) ease-out}
 .reel{display:flex;gap:7px;position:absolute;bottom:10dvh}
 .reel i{background:currentColor;opacity:.18;width:clamp(26px,8vw,54px);height:4px;border-radius:8px}
 .reel .seen{opacity:1}
 .drape{position:absolute;inset:0 49.9% 0 0;transform:translateX(-101%);background:repeating-linear-gradient(90deg,#0003,transparent 8%,#fff1 11%,#0004 17%),var(--cloth);border-right:5px double var(--trim)}
 .drape.right{inset:0 0 0 49.9%;transform:translateX(101%);border:0;border-left:5px double var(--trim)}
 .drape:after{content:"";position:absolute;inset:auto 0 6% 0;height:6px;border-block:2px solid var(--trim)}
-.unveil .drape{animation:curtains 1.13s cubic-bezier(.56,.01,.33,1)}
-.unveil .backcloth{visibility:hidden;transition:visibility 0s .34s}
+.unveil .drape{animation:curtains calc(1.13s * var(--pace,1)) cubic-bezier(.56,.01,.33,1)}
+.unveil .backcloth{visibility:hidden;transition:visibility 0s calc(.34s * var(--pace,1))}
 .unveil button{opacity:0}
-.openSign{transform-origin:200px 22px;animation:swingOpen 1.2s both}
-.twinkle,.whistle{animation:burst .54s ease-in-out infinite alternate}
-.scribble{stroke-dasharray:1;animation:writeOrder 1.15s linear both}
-.pencil{animation:takeOrder 1.15s linear both}
-.cooker{animation:rumble .13s ease-in-out infinite alternate}
-.valve{animation:puff .27s infinite alternate}
-.rideBy{animation:travel 1.75s linear both}
-.spokes{animation:roll .42s linear infinite}
-.street{animation:passBy 1.75s linear both}
-.receiver{animation:reach 1.55s ease-out both}
-.courier{animation:handOver 1.55s ease-out both}
-.parcel{animation:takeParcel 1.55s ease-out both}
+.openSign{transform-origin:200px 22px;animation:swingOpen calc(1.2s * var(--pace,1)) both}
+.twinkle,.whistle{animation:burst calc(.54s * var(--pace,1)) ease-in-out infinite alternate}
+.scribble{stroke-dasharray:1;animation:writeOrder calc(1.15s * var(--pace,1)) linear both}
+.pencil{animation:takeOrder calc(1.15s * var(--pace,1)) linear both}
+.cooker{animation:rumble calc(.13s * var(--pace,1)) ease-in-out infinite alternate}
+.valve{animation:puff calc(.27s * var(--pace,1)) infinite alternate}
+.rideBy{animation:travel calc(1.75s * var(--pace,1)) linear both}
+.spokes{animation:roll calc(.42s * var(--pace,1)) linear infinite}
+.street{animation:passBy calc(1.75s * var(--pace,1)) linear both}
+.receiver{animation:reach calc(1.55s * var(--pace,1)) ease-out both}
+.courier{animation:handOver calc(1.55s * var(--pace,1)) ease-out both}
+.parcel{animation:takeParcel calc(1.55s * var(--pace,1)) ease-out both}
 @keyframes arrive{from{opacity:.3;transform:translateY(9px)}}
 @keyframes swingOpen{0%{transform:rotate(-27deg)}35%{transform:rotate(12deg)}68%{transform:rotate(-5deg)}}
 @keyframes burst{from{opacity:.1;transform:translateY(4px)}to{opacity:1;transform:translateY(-4px)}}
@@ -381,7 +380,7 @@ dialog.firstRun button{position:absolute;top:clamp(25px,5vh,74px);right:6vw;back
 @keyframes handOver{0%{transform:translateX(-130px)}50%,65%{transform:none}100%{transform:translateX(-125px)}}
 @keyframes takeParcel{0%,65%{transform:none}100%{transform:translate(164px,4px)}}
 @keyframes curtains{30%,43%{transform:translateX(0)}}
-@media(max-height:480px){.storyFrame svg{width:55dvh}.storyFrame h2{font-size:24px}.storyBrand{font-size:18px}.reel{bottom:7dvh}}
+@media(max-height:480px){.storyFrame svg{width:55dvh}.storyBrand{font-size:18px}.reel{bottom:7dvh}}
 @media(prefers-reduced-motion:reduce){.firstRun *{animation:none!important}}
 @media print{dialog.firstRun[open]{display:none}}
 .guideStep{display:flex;align-items:flex-start;gap:12px}
