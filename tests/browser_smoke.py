@@ -156,6 +156,9 @@ with sync_playwright() as pw:
         p.locator('[data-action=job][data-id="To collect"]').click()
         p.locator('button[data-action=pay]').first.click()
         hit('Mark received')
+        # The payment commits inside the browser's asynchronous storage lock.
+        p.locator('#dialog').wait_for(state='hidden')
+        assert not p.locator('.packrow').count()
         p.reload()
         p.get_by_text('Paid',exact=True).first.wait_for()
         hit('Demo kitchen')
