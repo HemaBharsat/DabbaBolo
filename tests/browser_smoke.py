@@ -146,6 +146,11 @@ with sync_playwright() as pw:
         p.get_by_role('button',name='Pack',exact=True).first.click()
         p.locator('[data-action=job][data-id="To deliver"]').click()
         assert p.locator('.packrow').count()==1
+        if w<=640:
+            assert p.locator('.ticketbody').evaluate("""ticket => {
+                const art=ticket.querySelector('.art').getBoundingClientRect();
+                return art.bottom <= ticket.querySelector('.capacity').getBoundingClientRect().top;
+            }"""), 'Delivery count obscured by the tiffin'
         hit('Deliver')
         p.locator('[data-action=job][data-id="To collect"]').click()
         p.locator('button[data-action=pay]').first.click()

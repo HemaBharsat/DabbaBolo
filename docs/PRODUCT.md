@@ -36,8 +36,8 @@ Quantities are absolute. “Make it 4” can be checked against a current count 
 4. Only with consent, test redacted phrases from different kitchens on held-out examples. Compare the current ranker against grammar alone. Report correct proposals divided by all proposals, coverage of eligible changes and errors by language. Remove the ranker if it adds no value.
 5. Pause trials on a missed dietary instruction, wrong customer update or lost record. Test backup recovery first. Use a shadow run before relying on the board for actual deliveries.
 
-## What would change the architecture?
+## What changed after the initial research?
 
-A second operator packing on a different phone would require shared server state, authenticated kitchen membership, role checks, revision-checked writes and duplicate request protection. Browser storage comparisons only catch some stale edits. Never rely on them for concurrent work. Validate multi-device demand before collecting customer data centrally.
+Phase 1 added optional [team kitchens](PRD-TEAM.md) with authenticated membership and revision-checked writes. The single-operator local mode remains separate. We still need to measure replay costs and validate whether trusted staff can work with full-book visibility. Check Activity before retrying an interrupted save.
 
 If prepaid credits dominate, separate order fulfillment from a ledger of charges, credits and reversals. If partial batch instructions are common, replace free text with split portions and explicit review. These are research questions for a pilot, not claims about current functionality.

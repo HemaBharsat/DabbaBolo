@@ -1,73 +1,55 @@
 # DabbaBolo
 
-**Lunch still says 24 boxes. The cook needs six more Jain rotis.**
+**A tiffin order board for home kitchens.** Plan recurring meals, review late requests and track each box through packing, delivery and payment.
 
-DabbaBolo is a kitchen board with local and optional team workspaces for a home tiffin business. Schedule regulars, review pasted changes, compare prep batches and follow each order through packing, delivery and collection.
+[Open the app](https://dabbabolo.vercel.app/) · [Illustrated guide](docs/GUIDE.md) · [Roadmap](docs/ROADMAP.md) · [Architecture](docs/ARCHITECTURE.md)
 
-![DabbaBolo lunch service with 12 orders, 24 planned boxes and eight spaces left](docs/kitchen.png)
+![Lunch board with 12 orders and 24 boxes across three routes](docs/kitchen.png)
 
-## Two services, two palettes
+## Why the box count can be misleading
 
-Switch from Lunch to Dinner for the evening board. The palette follows the selected service across prep, dispatch, activity and dialogs. It never changes automatically by clock time. The motion button in the footer saves a local preference, and system reduced motion takes precedence.
+Asha cancels two Homestyle boxes. Diya adds two Jain boxes. The total stays at **24**, but the cook needs six more Jain rotis and four fewer Homestyle rotis. DabbaBolo compares the revised meals and packing notes with the last batch the kitchen confirmed. Packing pauses until the cook reviews the difference.
 
-![Dinner service with six orders and thirteen boxes](docs/dinner.png)
+### Try it without an account
 
-[Phone layout at dinner](docs/dinner-mobile.png)
+1. Open **Demo kitchen** on **Lunch**. Choose **Start prep** and confirm.
+2. Go to **Board → Review messages → Load sample → Preview changes**.
+3. Select Asha and Diya. Leave Kabir’s ambiguous request for a follow-up. Choose **Apply selected changes**.
+4. In **Kitchen → Review adjustments**, check the portions. Choose **Kitchen has adjusted**. Continue to **Dispatch** to pack, deliver and record payment.
 
-![Lunch and Dinner illustrations for each tab](docs/scenes.png)
+<img src="docs/requests.png" alt="Two selected changes leave the total at 24 boxes" width="245"> <img src="docs/guide/adjust.png" alt="Kitchen compares Homestyle and Jain portions" width="245"> <img src="docs/guide/deliver.png" alt="Packed order awaiting delivery" width="245">
 
-## Wall calendar
+## Choose a workspace
 
-Open the date beside the service switch or the last delivery date in a repeating order. A pencil circle marks the selection and a dot marks today in India. Use the arrow keys to move between days, Page Up or Page Down to change months, and Enter to choose. Escape leaves the date unchanged.
+| Workspace | Who uses it | Where records live |
+| --- | --- | --- |
+| Demo kitchen | Anyone exploring the sample week | This browser |
+| My kitchen | One operator using one editing tab | This browser and site address |
+| Team kitchen | Verified owner, kitchen and delivery staff | Firebase Realtime Database |
 
-<img src="docs/calendar-day.png" alt="Lunch calendar" width="285"> <img src="docs/calendar-night.png" alt="Dinner calendar" width="285">
+**Every team member can read all orders, prices, notes and history.** Roles limit changes. [Compare permissions](docs/GUIDE.md#who-can-do-what) before inviting anyone.
 
-## Work through a service
+## Run locally
 
-- **Board** — Press `/` to search names, areas, meals or notes. Combine an area and an order filter to see the matching box count and value. Sort by a column heading on desktop.
-- **Kitchen** — Compare ingredients across meal types. On a phone, expand an ingredient for its breakdown. Check packing notes separately.
-- **Dispatch** — Filter to orders waiting for packing, handoff or collection. Printing includes the full service.
-- **Activity** — Review changes for the selected meal and date.
+Use Node.js 22 or newer. The local application needs no package installation or credentials.
 
-[Phone layout](docs/mobile.png)
+```sh
+git clone https://github.com/HemaBharsat/DabbaBolo.git
+cd DabbaBolo
+npm start
+```
 
-## Team access
+Open [localhost:3000](http://localhost:3000). Alternatively, run `docker compose up --build`. For a portable demo, run `node scripts/standalone.mjs` and open `DabbaBolo.html` in Chrome. Team sign-in and the classic order book require the served app.
 
-Choose **Sign in** to use an independent cloud workspace with verified accounts, role-based updates and live synchronization. Requires [Firebase Spark configuration](docs/TEAM.md). The local demo works without registration or Firebase.
+Run `npm test` to check service rules, replay and the dependency inventories. See [contributing](CONTRIBUTING.md) for browser and emulator checks.
 
-## Try the late swap
+## Scope and documentation
 
-Use Node 22+ and run `npm start`. Open [localhost:3000](http://localhost:3000) in a fresh browser profile. No packages, account or API key required. Docker users can run `docker compose up --build`.
+Phase 1 is a working pilot. Staff review dietary instructions, confirm ambiguous requests and record full payments manually. DabbaBolo does not process payments, connect to WhatsApp or enforce ordering cutoffs.
 
-1. Start in **Demo kitchen** on Lunch. Choose **Start prep** and confirm. The kitchen now has a record of its first 24 boxes.
-2. Go to **Board → Review messages → Load sample → Preview changes**. Asha skips two Homestyle boxes. Diya changes her Jain order from two to four. Kabir’s “kal nahi” needs clarification.
-3. Check both supported requests and apply. The count stays at **24**. The value moves from **₹2,570 to ₹2,600**. Dispatch waits for the kitchen.
-4. Open **Kitchen → Review adjustments**. Compare the two batches below, check the onion instruction and confirm. Then use **Dispatch** to pack, deliver and record collection. Check **Activity** and tomorrow’s schedule.
-
-| Example portions | Rotis | Dry rice | Cooked dal | Cooked sabzi |
-| --- | ---: | ---: | ---: | ---: |
-| Set aside 2 Homestyle | 4 | 180 g | 260 g | 320 g |
-| Add 2 Jain | 6 | 160 g | 240 g | 340 g |
-
-These are illustrative portions. Configure them per service before prep. The operator reviews dietary instructions and decides whether a change can be accepted. A meal change retains the agreed per-box price.
-
-## Inside the implementation
-
-- [Service rules](dist/service.js) expand weekly plans for a date and meal slot. Exceptions affect one service. Every occurrence is checked for capacity when creating a plan.
-- [Message review](dist/suggest.js) ranks short phrases locally by character trigram similarity, then checks the exact customer and allowed wording. A suggestion needs explicit selection. No WhatsApp access or external model.
-- [Kitchen board](dist/kitchen.js) compares the current meal and note groups with both the original and most recently acknowledged batches. The same rules govern manual changes and replay of backups.
-- [Product research](docs/PRODUCT.md) explains the choice of workflow, competing approaches, unresolved risks and a field test.
-
-## Verify
-
-Run `npm test` for the Node suite. For the optional UI checks, install Google Chrome and run `python -m pip install playwright` followed by `python tests/browser_smoke.py`. The test serves local assets through Playwright interception and checks desktop and phone layouts, the swap, dispatch, reload, backup replay, date exceptions and the classic page. The Node suite exercises the HTTP handler separately.
-
-Run `node scripts/standalone.mjs` for a portable `DabbaBolo.html` demo. Open it in Chrome. Use the served app for persistent work and access to the classic page.
-
-## Data and boundaries
-
-**My kitchen** starts empty. Records live in this browser profile at this origin. Use one editing tab. Anyone with access to that profile or a downloaded JSON backup can read the records. Export from the workspace menu before clearing storage. Restore replaces the selected workspace after validation and confirmation. Restore limits are 12 MB and 20,000 events. Browser quotas may be smaller.
-
-The [original order book](dist/classic.html) is under the workspace menu when served. Its [original guide](docs/CLASSIC.md) applies at `/classic.html`. Copy eligible unpaid Veg or Jain orders individually on the same origin. Check details before saving. The two books do not sync. Optional speech recognition depends on the browser and may send audio to its provider.
-
-The local kitchen supports a single operator. Collection records a full payment manually. Payment processing, automatic cutoff enforcement, stock tracking and allergy verification are outside this version.
+| For | Start here |
+| --- | --- |
+| Operators | [Screenshot guide](docs/GUIDE.md) · [Original voice order book](docs/CLASSIC.md) |
+| Product reviewers | [Service requirements](docs/PRD.md) · [Team requirements](docs/PRD-TEAM.md) · [Research](docs/PRODUCT.md) |
+| Engineers | [Architecture](docs/ARCHITECTURE.md) · [Firebase setup](docs/TEAM.md) · [Software inventories](sbom/README.md) |
+| Maintainers | [Backlog](docs/ROADMAP.md) · [Change log](CHANGELOG.md) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md) |

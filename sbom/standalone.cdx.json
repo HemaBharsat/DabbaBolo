@@ -1,0 +1,30 @@
+{
+  "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "bom-ref": "dabbabolo-standalone",
+      "name": "dabbabolo-standalone",
+      "version": "0.1.0",
+      "scope": "required"
+    }
+  },
+  "components": [],
+  "dependencies": [
+    {
+      "ref": "dabbabolo-standalone",
+      "dependsOn": []
+    }
+  ],
+  "compositions": [
+    {
+      "aggregate": "incomplete",
+      "assemblies": [
+        "dabbabolo-standalone"
+      ]
+    }
+  ]
+}
