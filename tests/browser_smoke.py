@@ -1,9 +1,10 @@
 from playwright.sync_api import sync_playwright
+import os
 from pathlib import Path
 import sys
 url=sys.argv[1] if len(sys.argv)>1 else 'http://127.0.0.1:3257'
 with sync_playwright() as pw:
-    b=pw.chromium.launch(channel='chrome',headless=True)
+    b=pw.chromium.launch(channel=os.environ.get('DABBABOLO_BROWSER','chrome'),headless=True)
     for w,h in [(1380,950),(390,844)]:
         p=b.new_page(viewport=dict(width=w,height=h))
         p.set_default_timeout(6500)

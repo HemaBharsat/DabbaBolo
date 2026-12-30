@@ -37,6 +37,7 @@
       "type": "library",
       "bom-ref": "playwright-python",
       "name": "playwright-python",
+      "version": "1.56.0",
       "scope": "required"
     },
     {
@@ -61,6 +62,20 @@
       "scope": "required"
     },
     {
+      "type": "application",
+      "bom-ref": "actions/upload-artifact",
+      "name": "actions/upload-artifact",
+      "version": "v4",
+      "scope": "required"
+    },
+    {
+      "type": "application",
+      "bom-ref": "actions/setup-python",
+      "name": "actions/setup-python",
+      "version": "v5",
+      "scope": "required"
+    },
+    {
       "type": "platform",
       "bom-ref": "Java",
       "name": "Java",
@@ -69,23 +84,23 @@
     },
     {
       "type": "library",
-      "bom-ref": "firebase-tools",
-      "name": "firebase-tools",
-      "version": "14",
+      "bom-ref": "@firebase/rules-unit-testing",
+      "name": "@firebase/rules-unit-testing",
+      "version": "5.0.2",
       "scope": "required"
     },
     {
       "type": "library",
       "bom-ref": "firebase",
       "name": "firebase",
-      "version": "12",
+      "version": "12.19.0",
       "scope": "required"
     },
     {
       "type": "library",
-      "bom-ref": "@firebase/rules-unit-testing",
-      "name": "@firebase/rules-unit-testing",
-      "version": "5",
+      "bom-ref": "firebase-tools",
+      "name": "firebase-tools",
+      "version": "14.27.0",
       "scope": "required"
     }
   ],
@@ -100,10 +115,12 @@
         "actions/checkout",
         "actions/setup-node",
         "actions/setup-java",
+        "actions/upload-artifact",
+        "actions/setup-python",
         "Java",
-        "firebase-tools",
+        "@firebase/rules-unit-testing",
         "firebase",
-        "@firebase/rules-unit-testing"
+        "firebase-tools"
       ]
     }
   ],
