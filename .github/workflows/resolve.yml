@@ -1,0 +1,23 @@
+name: Prepare emulator lock
+on:
+  push:
+    branches: [ci/reproducible-tests]
+permissions:
+  contents: read
+jobs:
+  resolve:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.19.0'
+      - name: Resolve the public test packages
+        run: |
+          mkdir -p tools/emulator
+          cd tools/emulator
+          echo '{"name":"dabbabolo-emulator","private":true,"version":"1.0.0","type":"module"}' > package.json
+          npm install --save-exact --package-lock-only --ignore-scripts --no-audit --no-fund firebase-tools@14 firebase@12 @firebase/rules-unit-testing@5
+          cat package.json package-lock.json
