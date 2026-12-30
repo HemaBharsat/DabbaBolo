@@ -23,6 +23,12 @@ In Demo kitchen or My kitchen, one operator can perform every service task. This
 
 **Delivery staff can see every route.** If someone should see only their own stops, keep them outside the shared kitchen.
 
+### External drivers
+
+For a driver who should see one route, **do not grant a team role**. Use an independent verified account. The owner chooses **Dispatch → Route sheets**, enters the driver's ID and picks a packed route. Check the names before **Publish sheet**. Only names and box counts appear for that route and service.
+
+After signing in, the driver selects **Open assigned route** from Team kitchens and enters the owner's ID. Report delivery directly to the owner. The sheet is read only and expires after 30 minutes or the next change to the kitchen book. The owner can revoke it from Route sheets. [Requirements and limitations](decisions/001-route-access.md)
+
 ## 1. Choose the right kitchen and date
 
 Start in **Demo kitchen** to practise. For your own local orders, open **Demo kitchen → Switch to my kitchen**. The empty list is expected. Signing in opens a separate team area and leaves local orders where they are.

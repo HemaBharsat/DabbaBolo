@@ -26,4 +26,4 @@ A verified user can own a kitchen and hold a role in another owner's kitchen. Al
 - Run [account flows](../tests/account_smoke.py) on desktop and phone. These use a simulated provider.
 - In an isolated kitchen with synthetic orders, use separate profiles for T5–T7. Confirm the losing write did not duplicate a payment. Test revocation before onboarding. Record the environment and result in the release PR.
 
-Membership changes lack a separate audit log. Measure full-history replay before increasing team size. Resolve [route-only access](https://github.com/HemaBharsat/DabbaBolo/issues/8) before inviting external drivers.
+Membership changes lack a separate audit log. Measure full-history replay before increasing team size. The [route sheet decision](decisions/001-route-access.md) separates external drivers from trusted members. Keep real drivers out until rule deployment and target verification.

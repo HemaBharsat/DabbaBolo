@@ -61,3 +61,11 @@ export function project(owner,book,day,previous){
   }
   return {head,db:{...db,sequence:head},rejected};
 }
+
+// External routes are snapshots. Never copy an order object into a sheet.
+export function routeSheet(rows,route,service,revision,now=Date.now()){
+  const stops=rows.filter(p=>p.route===route&&p.stage===1&&p.qty>0)
+    .map(p=>({label:p.name,boxes:p.qty}));
+  if(!stops.length)throw Error('Pack an order on this route before sharing.');
+  return {service,route,revision,expires:now+30*60*1000,stops};
+}

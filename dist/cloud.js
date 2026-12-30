@@ -3,7 +3,7 @@ import {initializeAuth,browserSessionPersistence,browserPopupRedirectResolver,Go
   signInWithPopup,createUserWithEmailAndPassword,sendEmailVerification,signInWithEmailAndPassword,
   sendPasswordResetEmail,onAuthStateChanged,signOut} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
 import {getDatabase,ref,get,set,update,onValue,serverTimestamp} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js';
-import {accountId,envelope,project} from './sync.js';
+import {accountId,envelope,project,routeSheet} from './sync.js';
 import {apply} from './service.js';
 
 // Public web app identifiers. Database rules enforce access independently of this client.
@@ -87,4 +87,53 @@ export function connect(owner,day,changed,failed){
     }
   }
   return {close,write};
+}
+
+const sheets=owner=>'sheets/'+accountId(owner);
+export const assignments=async()=> (await get(ref(database,sheets(current().uid)))).val()||{};
+export async function publishRoute(driver,rows,route,service,revision){
+  const owner=current().uid;
+  if(accountId(driver)===owner)throw Error('Use a separate driver account.');
+  await set(ref(database,sheets(owner)+'/'+driver),routeSheet(rows,route,service,revision));
+}
+export const revokeRoute=driver=>set(ref(database,sheets(current().uid)+'/'+accountId(driver)),null);
+
+export function watchRoute(owner,show,expired){
+  const driver=current().uid;
+  if(accountId(owner)===driver)throw Error('Enter the kitchen owner’s ID.');
+  let closed=false,timer,online=false,head,headWatch=false,sheet;
+  const off=[];
+  function close(){
+    closed=true;
+    clearTimeout(timer);
+    off.splice(0).forEach(unsubscribe=>unsubscribe());
+  }
+  function stop(){if(!closed){close();expired()}}
+  function render(){
+    if(closed||!online||!sheet||head===undefined)return;
+    if(sheet.revision!==head||sheet.expires<=Date.now())return stop();
+    show(sheet);
+  }
+  off.push(onAuthStateChanged(auth,user=>{if(user?.uid!==driver)stop()}));
+  off.push(onValue(ref(database,'.info/connected'),snap=>{
+    if(online&&!snap.val())return stop();
+    online=snap.val()===true;
+    render();
+  }));
+  off.push(onValue(ref(database,sheets(owner)+'/'+driver),snap=>{
+    if(closed)return;
+    sheet=snap.val();
+    if(!sheet||sheet.expires<=Date.now())return stop();
+    clearTimeout(timer);
+    timer=setTimeout(stop,sheet.expires-Date.now());
+    if(!headWatch){
+      headWatch=true;
+      off.push(onValue(ref(database,'books/'+owner+'/head'),rev=>{
+        head=rev.val();
+        render();
+      },stop));
+    }
+    render();
+  },stop));
+  return close;
 }

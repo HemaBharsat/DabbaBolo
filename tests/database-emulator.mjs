@@ -36,5 +36,39 @@ try{
   await assertSucceeds(append(driver,3,envelope('delivery',rider,key,[{type:'stage',stage:2,id:'order1'}])));
   await assertSucceeds(set(member(owner,staff),null));
   await assertFails(append(cook,4,envelope('kitchen',staff,key,[{type:'ack'}])));
-  console.log('Database authorization checks passed');
+  // External drivers have no membership and cannot retrieve the book.
+  const external='externalDemo123',other='externalOther456',guest=db(external);
+  const sheet=(client,who=external)=>ref(client,'sheets/'+id+'/'+who);
+  const payload={service:key,revision:3,expires:Date.now()+1800000,route:'West',
+    stops:[{label:'Demo',boxes:2}]};
+  await assertFails(set(sheet(owner,rider),payload));
+  for(const invalid of [{revision:2},{expires:Date.now()-1000},{expires:Date.now()+7200000},
+    {price:1},{note:'private'},{history:'private'},{stops:[{label:'Demo',boxes:1,price:2}]},
+    {stops:[{label:'Demo',boxes:1,note:'private'}]}]){
+    await assertFails(set(sheet(owner),{...payload,...invalid}));
+  }
+  await assertSucceeds(set(sheet(owner),payload));
+  await assertFails(set(member(owner,external),'delivery'));
+  await assertSucceeds(set(sheet(owner,other),{...payload,route:'East'}));
+  await assertFails(get(sheet(env.unauthenticatedContext().database())));
+  await assertFails(get(sheet(db(external,false))));
+  await assertFails(get(sheet(db('unassigned123'))));
+  await assertFails(get(sheet(guest,other)));
+  await assertFails(get(ref(guest,'sheets/'+id)));
+  await assertFails(get(ref(guest,'members/'+id)));
+  await assertFails(get(book(guest)));
+  await assertFails(get(ref(guest,'books/'+id+'/entries/1')));
+  await assertFails(set(sheet(guest),null));
+  await assertFails(set(sheet(guest),{...payload,route:'East'}));
+  assert.deepEqual((await assertSucceeds(get(sheet(guest)))).val(),payload);
+  await assertSucceeds(get(ref(guest,'books/'+id+'/head')));
+  await assertSucceeds(set(sheet(owner),{...payload,route:'North'}));
+  assert.equal((await get(sheet(guest))).val().route,'North');
+  await assertSucceeds(set(sheet(owner),null));
+  await assertFails(get(sheet(db(external))));
+  await assertSucceeds(set(sheet(owner),payload));
+  await assertSucceeds(append(owner,4,first));
+  await assertFails(get(sheet(db(external))));
+  await assertFails(get(ref(db(external),'books/'+id+'/head')));
+  console.log('Database authorization and route checks passed');
 }finally{await env.cleanup()}
