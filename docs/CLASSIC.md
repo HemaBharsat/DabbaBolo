@@ -1,4 +1,4 @@
-# DabbaBolo
+# DabbaBolo · Classic order book
 **Your voice. Your business.** A working voice-first order book for home tiffin cooks in India.
 
 Theme: **Livelihoods and small business**.
@@ -10,13 +10,28 @@ Install Docker Desktop / Docker Engine with Compose and ensure the engine is run
 docker compose up --build
 ```
 
-Open **http://localhost:3000**. No API keys, accounts, databases or npm installation are needed.
+Open [the classic order book](http://localhost:3000/classic.html). No API keys, accounts, databases or npm installation are needed.
 The first image build downloads the official Node 22 Alpine image. After that, the application has no runtime server dependencies.
 
 Without Docker, with Node.js 22 or newer:
 ```sh
 npm start
 ```
+
+## Try a typed order
+
+On [the classic page](http://localhost:3000/classic.html), enter each line in **Your words** and choose **Review command**. You can do this without a microphone or a dictation account.
+
+| Command | What to check |
+| --- | --- |
+| Tomorrow Rahul la don veg dabbe, pratyeki 90 rupaye | Rahul, two veg lunches for tomorrow, ₹90 each |
+| Make that three tiffins | The quantity changes to three and the total becomes ₹270 |
+| Confirm | The reviewed draft becomes a saved order |
+| How many tiffins for tomorrow? | The cooking plan includes the three tiffins |
+
+### Why check the date?
+
+The [parser](../dist/parser.js) treats a standalone कल as ambiguous because it can mean yesterday or tomorrow. The same letters in कल्याणी belong to a name. Review the date before confirming. The [boundary tests](../tests/review.test.mjs) check both the selected date and the warning, including a December-to-January rollover.
 
 ## Wispr Flow desktop workflow (default)
 1. Install and open [Wispr Flow](https://wisprflow.ai/) on your computer and complete its setup.
@@ -77,12 +92,12 @@ Export a backup before clearing browser data. Do not enter sensitive customer in
 ```sh
 npm test
 ```
-Tests use only Node's built-in test runner. See tests/parser.test.mjs.
+Run `node --test tests/parser.test.mjs tests/review.test.mjs` for the classic parser and review checks. Speech recognition and microphone quality require separate testing.
 The HTTP health endpoint is /health.
 See docs/TESTING.md for manual microphone and Docker checks.
 
 ## Files
-- dist/index.html — application UI
+- dist/classic.html — classic order book UI
 - dist/style.css — responsive styling and CSS tiffin illustration
 - dist/parser.js — command parsing, validation, dates and totals
 - dist/app.js — speech, review, storage, views, backup and interaction logic
