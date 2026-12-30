@@ -32,6 +32,8 @@ Check the onion instruction separately. These portions are examples. Meal change
 
 ## Pilot checks
 
+[Automated results and anonymous human trial protocol](LATE-SWAP-TRIAL.md)
+
 - Export a disposable demo and change a copy's version to 99. Check it and verify that orders remain available. Restore the original to the disposable demo.
 - In a fresh profile with reduced motion, confirm immediate board access. In another profile, watch the intro, reload, then replay it from How it works.
 - [Run the trial](https://github.com/HemaBharsat/DabbaBolo/issues/7) before calling this workflow field-tested. Measure time to identify both batches, incorrect selections and missed instructions. Stop on an incorrect application, missed note or lost record.
