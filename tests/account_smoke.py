@@ -1,5 +1,6 @@
 """UI integration test with Firebase SDK doubles. No real accounts or network calls."""
 from playwright.sync_api import sync_playwright
+import os
 from pathlib import Path
 
 auth = """
@@ -58,7 +59,7 @@ def serve(route):
     route.abort()
 
 with sync_playwright() as pw:
-    browser=pw.chromium.launch(channel='chrome')
+    browser=pw.chromium.launch(channel=os.environ.get('DABBABOLO_BROWSER','chrome'))
     for width in (1380,390):
         page=browser.new_page(viewport=dict(width=width,height=850))
         page.set_default_timeout(3500)

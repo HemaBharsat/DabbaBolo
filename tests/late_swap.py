@@ -1,5 +1,6 @@
 """Exercise two fictional operators in a disposable demo. No external requests."""
 import json
+import os
 from pathlib import Path
 from time import perf_counter
 from playwright.sync_api import sync_playwright, expect
@@ -78,7 +79,7 @@ def run(browser, width):
 
 if __name__ == '__main__':
     with sync_playwright() as pw:
-        browser = pw.chromium.launch(channel='chrome', headless=True)
+        browser = pw.chromium.launch(channel=os.environ.get('DABBABOLO_BROWSER','chrome'), headless=True)
         for width in (1380, 390):
             run(browser, width)
         browser.close()

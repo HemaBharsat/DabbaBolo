@@ -33,6 +33,6 @@ The browser loads the ledger for one kitchen into memory. This suits a small pil
 
 - `npm test` covers state, authorization mapping, invalid entries, payment separation and deterministic replay.
 - `python tests/account_smoke.py` uses mock Firebase SDK modules with Chrome and Playwright. It tests the UI without credentials.
-- With Node 22 and Java 21, run `npm install --no-save --ignore-scripts firebase-tools@14 firebase@12 @firebase/rules-unit-testing@5`, then `npx firebase emulators:exec --project demo-dabbabolo --only database "node tests/database-emulator.mjs"`. This uses an isolated local demo database.
+- Use Node 22.19.0 and Java 21. Run `node scripts/emulator.mjs` from the repository root. It installs locked packages in a temporary directory, writes a resolved CycloneDX inventory and runs only the isolated demo database. See [testing](TESTING-CI.md).
 
 [Firebase Spark](https://firebase.google.com/docs/projects/billing/firebase-pricing-plans) · [Database rules](https://firebase.google.com/docs/database/security) · [Firebase client keys](https://firebase.google.com/docs/projects/api-keys)

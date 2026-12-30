@@ -22,7 +22,7 @@ export function inventories(){
   const tools=[
     component('platform','Node.js',pkg.engines.node),
     component('container','node',read('Dockerfile').match(/^FROM node:(\S+)/)[1]),
-    component('application','Google Chrome'),component('library','playwright-python')
+    component('application','Google Chrome'),component('library','playwright-python',read('tools/browser/requirements.txt').match(/playwright==([\d.]+)/)[1])
   ];
   const jobs=read('.github/workflows/ci.yml')+read('.github/workflows/team.yml');
   for(const action of new Set([...jobs.matchAll(/uses: (\S+)/g)].map(m=>m[1]))){
@@ -30,9 +30,12 @@ export function inventories(){
     tools.push(component('application',name,version));
   }
   tools.push(component('platform','Java',jobs.match(/java-version: '(\d+)'/)[1]));
-  for(const spec of jobs.match(/npm install --no-save --ignore-scripts (.+)/)[1].trim().split(/\s+/)){
-    const at=spec.lastIndexOf('@');
-    tools.push(component('library',spec.slice(0,at),spec.slice(at+1)));
+  const manifest=JSON.parse(read('tools/emulator/package.json'));
+  const lock=JSON.parse(read('tools/emulator/package-lock.json'));
+  for(const [name,version] of Object.entries(manifest.dependencies)){
+    if(lock.packages['node_modules/'+name]?.version!==version)
+      throw Error('Regenerate emulator lock for '+name);
+    tools.push(component('library',name,version));
   }
   function bom(target,components){
     const app=component('application',pkg.name+'-'+target,pkg.version);
