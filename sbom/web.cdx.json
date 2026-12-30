@@ -1,0 +1,100 @@
+{
+  "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "bom-ref": "dabbabolo-web",
+      "name": "dabbabolo-web",
+      "version": "0.1.0",
+      "scope": "required"
+    }
+  },
+  "components": [
+    {
+      "type": "library",
+      "bom-ref": "firebase-app",
+      "name": "firebase-app",
+      "version": "13.5.1",
+      "scope": "optional",
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "firebase-auth",
+      "name": "firebase-auth",
+      "version": "13.5.1",
+      "scope": "optional",
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "firebase-database",
+      "name": "firebase-database",
+      "version": "13.5.1",
+      "scope": "optional",
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "DM Sans",
+      "name": "DM Sans",
+      "scope": "optional",
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "Manrope",
+      "name": "Manrope",
+      "scope": "optional",
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "dabbabolo-web",
+      "dependsOn": [
+        "firebase-app",
+        "firebase-auth",
+        "firebase-database",
+        "DM Sans",
+        "Manrope"
+      ]
+    }
+  ],
+  "compositions": [
+    {
+      "aggregate": "incomplete",
+      "assemblies": [
+        "dabbabolo-web"
+      ]
+    }
+  ]
+}

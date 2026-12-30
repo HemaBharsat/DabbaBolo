@@ -391,3 +391,4 @@ dialog.firstRun button{position:absolute;top:clamp(25px,5vh,74px);right:6vw;back
 .content .log .line:last-child:before{display:none}
 .content .log .line:after{content:"";position:absolute;left:1px;top:17px;width:7px;height:7px;border:1px solid var(--green);border-radius:50%;background:var(--paper)}
 .content .log .line:first-of-type:after{background:var(--green)}
+@media(max-width:640px){.ticketbody .art{height:54px;top:0;max-width:38%}.ticketbody .capacity{margin-top:4px}}
