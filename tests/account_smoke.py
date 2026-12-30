@@ -22,10 +22,21 @@ const saved={}, listeners=new Map();
 export const getDatabase=()=>({});
 export const ref=(db,path)=>path;
 export const get=async path=>({val:()=>saved[path]});
-export const set=async(path,value)=>{const [_,id,key]=path.split('/');const team=saved['members/'+id]??={};if(value)team[key]=value;else delete team[key]};
+export const set=async(path,value)=>{const [group,id,key]=path.split('/');const team=saved[group+'/'+id]??={};if(value)team[key]=value;else delete team[key]};
 export const serverTimestamp=()=>Date.now();
 export const onValue=(path,cb,deny)=>{
  listeners.set(path,cb);
+ if(path==='sheets/assignedOwner/ownerDemo123'){
+   const sheet={revision:7,route:'West',service:'2026-12-30/Lunch',expires:Date.now()+60000,
+     stops:[{label:'Sample driver stop',boxes:2}]};
+   queueMicrotask(()=>cb({val:()=>sheet}));
+   return ()=>listeners.delete(path);
+ }
+ if(path==='books/assignedOwner/head'){
+   queueMicrotask(()=>cb({val:()=>7}));
+   window.changeRevision=()=>cb({val:()=>8});
+   return ()=>listeners.delete(path);
+ }
  queueMicrotask(()=>cb({val:()=>path==='.info/connected'?true:path.startsWith('members/')?'delivery':saved[path]||null}));
  return ()=>listeners.delete(path);
 };
@@ -85,6 +96,21 @@ with sync_playwright() as pw:
         hit('Save order')
         page.get_by_text('CloudTest',exact=True).first.wait_for()
         assert not page.evaluate('JSON.stringify(localStorage).includes("CloudTest")')
+        hit('Start prep')
+        hit('Start prep')
+        hit('Dispatch')
+        hit('Pack')
+        hit('Route sheets')
+        fill('driver','outsideDriver123')
+        hit('Review sheet')
+        preview=page.locator('#dialog').inner_text()
+        assert 'CloudTest' in preview and 'West' in preview and '₹' not in preview
+        hit('Publish sheet')
+        hit('Revoke sheet')
+        hit('Confirm revocation')
+        page.locator('input[name=driver]').wait_for()
+        assert not page.get_by_role('button',name='Revoke sheet').count()
+        hit('Close')
         hit('Team · owner')
         hit('Open another kitchen')
         fill('owner','differentOwner123')
@@ -96,6 +122,16 @@ with sync_playwright() as pw:
         hit('Sign out')
         hit('Sign in')
         hit('Continue with Google')
+        hit('Open assigned route')
+        fill('owner','assignedOwner')
+        hit('View sheet')
+        page.get_by_text('Sample driver stop',exact=True).wait_for()
+        assert '₹' not in page.locator('#dialog').inner_text()
+        page.evaluate('window.changeRevision()')
+        page.get_by_text('Sheet unavailable.',exact=False).wait_for()
+        assert 'Sample driver stop' not in page.locator('#dialog').inner_text()
+        hit('Close')
+        page.locator('#support [data-action=account]').click()
         hit('Open my cloud kitchen')
         page.get_by_text('CloudTest',exact=True).first.wait_for()
         assert not errors,errors

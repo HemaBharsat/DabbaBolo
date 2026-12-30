@@ -134,7 +134,7 @@ async function account(page='login'){
     ${field('self','Your account ID',u.uid,'readonly')}
     <small>Share your ID with the owner to request access. Your personal cloud kitchen starts empty. Local orders stay on this device.</small>
     ${btn('own','Open my cloud kitchen','primary')}${btn('members','Manage my team')}
-    ${btn('join','Open another kitchen')}${shared?btn('leave','Back to local workspace'):''}${shared?.role==='owner'?btn('export','Download kitchen backup'):''}${out}`);
+    ${btn('join','Open another kitchen')}${!shared?btn('assigned','Open assigned route'):''}${shared?btn('leave','Back to local workspace'):''}${shared?.role==='owner'?btn('export','Download kitchen backup'):''}${out}`);
   }
   const signup=page==='signup',reset=page==='reset';
   modal(reset?'Reset password':signup?'Create an account':'Sign in to your kitchen',
@@ -149,10 +149,53 @@ async function account(page='login'){
       return authTask(()=>cloud[signup?'register':'login'](v.email.trim(),v.password));
     });
 }
+async function manageSheets(){
+  if(shared?.role!=='owner'||!shared.online)throw Error('Connect as the owner first.');
+  const session=shared,service=key();
+  modal('Route sheets','<p>Checking assignments…</p>');
+  const form=$('form'),list=await cloud.assignments();
+  if(!dialog.open||form!==$('form')||shared!==session)return;
+  const s=report(),packed=s.active.filter(p=>p.stage===1);
+  const choices=routes(packed),ready=choices.length&&!s.pending.length;
+  const existing=Object.entries(list).map(([driver,sheet])=>`<div class="line"><div class="wraptext"><b>${esc(sheet.route)}</b> · ${esc(sheet.service)}
+    <small>${esc(driver)} · ${sheet.revision!==session.head||sheet.expires<=Date.now()?'Expired':'Until '+new Date(sheet.expires).toLocaleTimeString('en-IN',{timeZone:'Asia/Kolkata'})+' IST'}</small></div>
+    ${btn('withdraw','Revoke sheet','small',driver)}</div>`).join('');
+  modal('Route sheets',serviceTag()+existing+`<p>External drivers see only the customer names and box counts on one packed route. Use a separate account without team membership. A sheet expires after 30 minutes or the next book change.</p>`+
+    (ready?field('driver','Driver account ID','','required maxlength="128"')+select('area','Packed route',choices,choices[0]):'<small>Confirm outstanding adjustments and pack an order to publish a sheet.</small>'),
+    ready?'Review sheet':'',v=>{
+      const driver=v.driver.trim(),area=v.area;
+      const stops=packed.filter(p=>p.route===area);
+      if(!stops.length||!driver)throw Error('Choose a packed route and driver.');
+      modal('Confirm route sheet',`<p class="wraptext">${esc(service)} · ${esc(area)}<br>Driver ${esc(driver)}</p>
+        <small>Verify the ID directly. Publishing replaces this driver’s previous sheet. Check names for private details.</small>
+        ${stops.map(p=>`<div class="between wraptext"><b>${esc(p.name)}</b><span>${boxes(p.qty)}</span></div>`).join('')}`,
+        'Publish sheet',async()=>{
+          if(shared!==session||!shared.online||key()!==service)throw Error('Reopen the current service.');
+          await cloud.publishRoute(driver,packed,area,service,session.head);
+          if(dialog.open&&shared===session)await manageSheets();
+        });
+    });
+}
+function viewSheet(owner){
+  if(!/^[-_a-zA-Z0-9]{10,128}$/.test(owner)||owner===cloud.current().uid)throw Error('Enter the kitchen owner’s ID.');
+  modal('Assigned route','<p>Checking your route…</p><div id="sheetRows"></div>');
+  const panel=$('sheetRows');
+  const stop=cloud.watchRoute(owner,sheet=>{
+    if(!panel.isConnected)return;
+    panel.previousElementSibling.textContent=sheet.service+' · '+sheet.route;
+    panel.innerHTML=sheet.stops.map(p=>`<div class="line"><b class="wraptext">${esc(p.label)}</b><span>${boxes(p.boxes)}</span></div>`).join('')+
+      '<small>Read only. Report handoffs to the owner. If the book changes, request a new sheet.</small>';
+  },()=>{
+    if(!panel.isConnected)return;
+    panel.replaceChildren();
+    panel.previousElementSibling.textContent='Sheet unavailable. Check the owner ID, connection or expiry with the owner.';
+  });
+  dialog.addEventListener('close',()=>{stop();panel.replaceChildren()},{once:true});
+}
 async function members(){
   const list=await cloud.roster();
   if(!dialog.open)return;
-  modal('Manage my team',`<p>Both roles can read all orders, notes and prices. Confirm the account ID with the person before granting access.</p>
+  modal('Manage my team',`<p>Both roles can read all orders, notes and prices. For an external driver use Dispatch → Route sheets instead. Confirm the account ID with the person before granting access.</p>
   ${Object.entries(list).map(([id,role])=>`<div class="line"><div class="wraptext">${esc(id)}<small>${esc(role)}</small></div>${btn('remove','Revoke','small',id)}</div>`).join('')}
   ${field('member','Team member account ID','','required autocomplete="off"')}
   <label>Role<select name="role"><option value="kitchen">Kitchen · prep and pack</option><option value="delivery">Delivery · mark delivered</option></select></label>
@@ -502,7 +545,7 @@ function kitchen(s){
 function dispatch(s){
   const jobs={'All':p=>true,'To pack':p=>!p.stage,'To deliver':p=>p.stage===1,'To collect':p=>p.stage===2&&!p.paid};
   const visible=s.active.filter(jobs[job]);
-  return `<section class="box"><div class="jobs">${Object.keys(jobs).map(k=>btn('job',k+` <span>${s.active.filter(jobs[k]).length}</span>`,job===k?'selected':'',k)).join('')}</div><div class="pad"><h2>Delivery routes</h2><p class="sub">${!s.r.base?'Start prep to unlock packing.':s.pending.length?'Confirm the changes before continuing.':'Mark each handoff, then record collection. Prices stay fixed for any meal swaps.'}</p></div>
+  return `<section class="box"><div class="jobs">${Object.keys(jobs).map(k=>btn('job',k+` <span>${s.active.filter(jobs[k]).length}</span>`,job===k?'selected':'',k)).join('')}</div><div class="pad"><div class="between"><h2>Delivery routes</h2>${shared?.role==='owner'?btn('sheets','Route sheets','small'):''}</div><p class="sub">${!s.r.base?'Start prep to unlock packing.':s.pending.length?'Confirm the changes before continuing.':'Mark each handoff, then record collection. Prices stay fixed for any meal swaps.'}</p></div>
   ${!visible.length?`<div class="empty">${emblem('Dispatch')}<h2>No orders in this queue</h2><p>${s.active.length?'Choose another queue to see the rest of this service.':'Add orders on the Board to plan deliveries.'}</p></div>`:routes(visible).map(route=>{
     const rows=visible.filter(p=>p.route===route);
     return `<div class="between route"><span>${esc(route)}</span><span>${boxes(rows.reduce((n,p)=>n+p.qty,0))}</span></div>`+rows.map(p=>`<div class="between packrow" data-order="${esc(p.id)}"><div class="wraptext"><b>${esc(p.name)}</b> · ${p.qty} × ${p.meal}<small>${esc(p.note)} ${rupees(p.qty*p.price)} · ${p.paid?'Collected':['To pack','Packed','Delivered'][p.stage]}</small></div><div class="actions">
@@ -741,6 +784,12 @@ async function routeAction(a,id){
     case 'signout':leave();await cloud.logout();render();return notify('Signed out.');
     case 'own':return join(cloud.current().uid);
     case 'join':return modal('Open another kitchen',field('owner','Owner account ID','','required autocomplete="off"')+'<p>The owner must grant you access first.</p>','Connect',v=>join(v.owner.trim()));
+    case 'sheets':return manageSheets();
+    case 'withdraw':return modal('Revoke sheet?',`<p class="wraptext">Remove the sheet for ${esc(id)}?</p>`,'Confirm revocation',async()=>{
+      await cloud.revokeRoute(id);
+      if(dialog.open)await manageSheets();
+    });
+    case 'assigned':return modal('Open assigned route',field('owner','Owner account ID','','required maxlength="128"')+'<p>Use the ID from the owner who published your route.</p>','View sheet',v=>viewSheet(v.owner.trim()));
     case 'members':return members();
     case 'remove':return modal('Revoke access?',`<p class="wraptext">Remove ${esc(id)} from your kitchen?</p>`,'Revoke access',async()=>{await cloud.grant(id,null);await members()});
     case 'leave':return leave();

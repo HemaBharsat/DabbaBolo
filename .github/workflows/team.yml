@@ -1,5 +1,7 @@
 name: Team access rules
-on: pull_request
+on:
+  push:
+    branches: [qa/phase-two-combined]
 permissions:
   contents: read
 jobs:
