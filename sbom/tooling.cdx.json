@@ -1,0 +1,118 @@
+{
+  "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "bom-ref": "dabbabolo-tooling",
+      "name": "dabbabolo-tooling",
+      "version": "0.1.0",
+      "scope": "required"
+    }
+  },
+  "components": [
+    {
+      "type": "platform",
+      "bom-ref": "Node.js",
+      "name": "Node.js",
+      "version": ">=22",
+      "scope": "required"
+    },
+    {
+      "type": "container",
+      "bom-ref": "node",
+      "name": "node",
+      "version": "22-alpine",
+      "scope": "required"
+    },
+    {
+      "type": "application",
+      "bom-ref": "Google Chrome",
+      "name": "Google Chrome",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "bom-ref": "playwright-python",
+      "name": "playwright-python",
+      "scope": "required"
+    },
+    {
+      "type": "application",
+      "bom-ref": "actions/checkout",
+      "name": "actions/checkout",
+      "version": "v4",
+      "scope": "required"
+    },
+    {
+      "type": "application",
+      "bom-ref": "actions/setup-node",
+      "name": "actions/setup-node",
+      "version": "v4",
+      "scope": "required"
+    },
+    {
+      "type": "application",
+      "bom-ref": "actions/setup-java",
+      "name": "actions/setup-java",
+      "version": "v4",
+      "scope": "required"
+    },
+    {
+      "type": "platform",
+      "bom-ref": "Java",
+      "name": "Java",
+      "version": "21",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "bom-ref": "firebase-tools",
+      "name": "firebase-tools",
+      "version": "14",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "bom-ref": "firebase",
+      "name": "firebase",
+      "version": "12",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "bom-ref": "@firebase/rules-unit-testing",
+      "name": "@firebase/rules-unit-testing",
+      "version": "5",
+      "scope": "required"
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "dabbabolo-tooling",
+      "dependsOn": [
+        "Node.js",
+        "node",
+        "Google Chrome",
+        "playwright-python",
+        "actions/checkout",
+        "actions/setup-node",
+        "actions/setup-java",
+        "Java",
+        "firebase-tools",
+        "firebase",
+        "@firebase/rules-unit-testing"
+      ]
+    }
+  ],
+  "compositions": [
+    {
+      "aggregate": "incomplete",
+      "assemblies": [
+        "dabbabolo-tooling"
+      ]
+    }
+  ]
+}

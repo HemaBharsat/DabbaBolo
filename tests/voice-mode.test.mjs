@@ -2,7 +2,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-const html=await readFile(new URL('../dist/index.html',import.meta.url),'utf8');
+const html=await readFile(new URL('../dist/classic.html',import.meta.url),'utf8');
 class Element {
   constructor(){this.value='';this.checked=false;this.hidden=false;this.listeners={};this.classList={toggle(){},add(){},remove(){}};}
   setAttribute(){}

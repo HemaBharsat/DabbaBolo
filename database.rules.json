@@ -1,0 +1,48 @@
+{
+  "rules": {
+    "members": {
+      "$k": {
+        ".read": "auth != null && auth.token.email_verified == true && auth.uid == $k",
+        "$uid": {
+          ".read": "auth != null && auth.token.email_verified == true && auth.uid == $uid",
+          ".write": "auth != null && auth.token.email_verified == true && auth.uid == $k && $uid != auth.uid",
+          ".validate": "newData.val() == 'kitchen' || newData.val() == 'delivery'"
+        }
+      }
+    },
+    "books": {
+      "$k": {
+        ".read": "auth != null && auth.token.email_verified == true && (auth.uid == $k || root.child('members').child($k).child(auth.uid).val() == 'kitchen' || root.child('members').child($k).child(auth.uid).val() == 'delivery')",
+        ".validate": "newData.hasChildren(['head','entries']) && newData.child('entries').child(newData.child('head').val()+'').exists()",
+        "head": {
+          ".write": "auth != null && auth.token.email_verified == true && (auth.uid == $k || root.child('members').child($k).child(auth.uid).val() == 'kitchen' || root.child('members').child($k).child(auth.uid).val() == 'delivery') && newData.exists()",
+          ".validate": "newData.isNumber() && ((!data.exists() && newData.val() == 1) || newData.val() == data.val()+1)"
+        },
+        "entries": {
+          "$seq": {
+            ".write": "auth != null && auth.token.email_verified == true && (auth.uid == $k || root.child('members').child($k).child(auth.uid).val() == 'kitchen' || root.child('members').child($k).child(auth.uid).val() == 'delivery') && !data.exists() && newData.exists()",
+            ".validate": "$seq == newData.parent().parent().child('head').val()+'' && newData.hasChildren(['actor','at','kind','service','payload']) && (auth.uid == $k && newData.child('kind').val() == 'owner' || root.child('members').child($k).child(auth.uid).val() == 'kitchen' && (newData.child('kind').val() == 'lock' || newData.child('kind').val() == 'ack' || newData.child('kind').val() == 'pack') || root.child('members').child($k).child(auth.uid).val() == 'delivery' && newData.child('kind').val() == 'deliver')",
+            "actor": {
+              ".validate": "newData.val() == auth.uid"
+            },
+            "at": {
+              ".validate": "newData.val() == now"
+            },
+            "service": {
+              ".validate": "newData.isString() && newData.val().matches(/^\\d{4}-\\d\\d-\\d\\d\\/(Lunch|Dinner)$/)"
+            },
+            "kind": {
+              ".validate": "newData.isString()"
+            },
+            "payload": {
+              ".validate": "newData.isString() && ((auth.uid == $k && newData.val().length <= 32000) || newData.val().matches(/^[a-zA-Z0-9-]{1,90}$/))"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        }
+      }
+    }
+  }
+}
